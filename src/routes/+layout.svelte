@@ -3,7 +3,7 @@
   let { children } = $props();
   import logo from "$lib/assets/logo.webp";
   import Icon from "@iconify/svelte";
-  import { page } from "$app/stores";
+  import { page } from "$app/state";
   import "../app.css";
 
   const routes = [
@@ -65,7 +65,7 @@
         {#each routes as route}
           <a
             href={route.location}
-            class:primary={$page.url.pathname === route.location}
+            class:primary={page.url.pathname === route.location}
           >
             <Icon icon={route.icon} width="1.25rem" />
             <span class="m l">{route.name}</span>
@@ -87,7 +87,7 @@
   </nav>
 </header>
 <main class="max scroll vertical vertical-padding">
-  {#key $page.url.pathname}
+  {#key page.url.pathname}
     <section class="responsive auto-margin page active">
       {@render children()}
     </section>
