@@ -3,12 +3,8 @@
   let { children } = $props();
   import logo from "$lib/assets/logo.webp";
   import Icon from "@iconify/svelte";
-  import { MediaQuery } from "svelte/reactivity";
   import { page } from "$app/stores";
   import "../app.css";
-
-  let shorterMobileNav = new MediaQuery("min-width: 512px");
-  let desktopNav = new MediaQuery(`min-width: 1180px`);
 
   const routes = [
     {
@@ -57,61 +53,47 @@
 <svelte:head>
   <link rel="icon" href={favicon} />
 </svelte:head>
-<header
-  class="top fixed primary-container"
-  class:row={desktopNav.current}
-  class:center-align={!desktopNav.current}
->
-  <img
-    src={logo}
-    alt="Lance Computer Logo"
-    class="margin small-width"
-    class:center={!desktopNav.current}
-  />
-  {#if desktopNav.current}
-    <h1 class="nosifier-regular">Michael B. Lance</h1>
-  {/if}
-  {#if desktopNav.current}
-    <div class="absolute right padding">
-      <nav class="tabbed background middle-align no-round">
+<header class="primary-container tiny-padding">
+  <nav class="wrap center-align">
+    <a href="/" class="row transparent">
+      <img src={logo} alt="Lance Computer Logo" height="44" />
+      <h5 class="m l">Michael B. Lance</h5>
+    </a>
+    <div class="max l"></div>
+    <div>
+      <nav class="tabbed small background">
         {#each routes as route}
           <a
             href={route.location}
             class:primary={$page.url.pathname === route.location}
           >
-            <Icon icon={route.icon} width="1.5rem" />
-            <span>{route.name}</span>
+            <Icon icon={route.icon} width="1.25rem" />
+            <span class="m l">{route.name}</span>
           </a>
         {/each}
       </nav>
     </div>
-  {:else}
-    <nav class="tabbed center-align small-margin-bottom">
-      {#each routes as route}
-        <a
-          href={route.location}
-          class:primary={$page.url.pathname === route.location}
-        >
-          <Icon icon={route.icon} width="1.5rem" />
-          {#if shorterMobileNav.current}
-            <span>{route.name}</span>
-          {/if}
-        </a>
-      {/each}
-    </nav>
-  {/if}
+    <button
+      class="circle transparent"
+      onclick={toggleTheme}
+      aria-label="Toggle theme"
+    >
+      {#if isDark}
+        <Icon icon="material-symbols:light-mode-rounded" width="1.5rem" />
+      {:else}
+        <Icon icon="material-symbols:dark-mode-rounded" width="1.5rem" />
+      {/if}
+    </button>
+  </nav>
 </header>
-<main
-  class="responsive scroll max small-padding horizontal-margin center-align"
-  class:middle-align={desktopNav.current}
->
+<main class="max scroll vertical vertical-padding">
   {#key $page.url.pathname}
-    <div class="vertical center-align page active bottom">
+    <section class="responsive auto-margin page active">
       {@render children()}
-    </div>
+    </section>
   {/key}
 </main>
-<footer class="row center-align no-margin">
+<footer class="row wrap center-align surface-container-low small-padding">
   <span>&copy; {date} Michael Lance All rights reserved</span>
   <a
     target="_blank"
@@ -123,19 +105,29 @@
   <a
     target="_blank"
     rel="noopener noreferrer"
-    href="https://signal.me/#eu/-3t_GrVyo9HEADWiLAwzRvWGdIqF_ov222ft1Zm3haVZSyvBSUZNU4jp4Rxc7AaF"
+    href="https://www.linkedin.com/in/michael-lance-579714408"
   >
-    <Icon icon="logos:signal" width="1.5rem" />
+    <Icon icon="akar-icons:linkedin-box-fill" width="1.5rem" />
+  </a>
+  <a
+    target="_blank"
+    rel="noopener noreferrer"
+    href="https://www.instagram.com/michaelwave443/"
+  >
+    <Icon icon="akar-icons:instagram-fill" width="1.5rem" />
+  </a>
+  <a
+    target="_blank"
+    rel="noopener noreferrer"
+    href="https://www.facebook.com/profile.php?id=61589429966153"
+  >
+    <Icon icon="akar-icons:facebook-fill" width="1.5rem" />
+  </a>
+  <a
+    target="_blank"
+    rel="noopener noreferrer"
+    href="https://orcid.org/0009-0007-9011-2952"
+  >
+    <Icon icon="thesvg-color:orcid" width="1.5rem" />
   </a>
 </footer>
-<button
-  class="circle extra primary elevation"
-  style="position: fixed; bottom: 1.2rem; right: 1.2rem; z-index: 999;"
-  onclick={toggleTheme}
->
-  {#if isDark}
-    <Icon icon="material-symbols:light-mode-rounded" width="0.5rem" />
-  {:else}
-    <Icon icon="material-symbols:dark-mode-rounded" width="0.5rem" />
-  {/if}
-</button>

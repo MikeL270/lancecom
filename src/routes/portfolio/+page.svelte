@@ -11,7 +11,7 @@
 </div>
 <div class="grid">
   {#each portfolioState.projects as project}
-    <div class="s8 m16 l6">
+    <div class="s12 l6">
       <ProjectCard {project} open={false} />
     </div>
   {/each}

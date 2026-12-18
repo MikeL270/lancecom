@@ -31,107 +31,83 @@
   }
 </script>
 
-<article class="no-padding border">
+<article class="no-padding border no-scroll">
   <div class="grid no-space">
-    <div class="s6">
+    <div class="s5 m6">
       {#if project.image}
         <img
           class="small-height responsive"
           src={project.image}
-          alt="project"
+          alt={project.name}
         />
       {:else}
         <Icon class="small-height responsive" icon="ix:no-image" />
       {/if}
     </div>
-    <div class="s6 padding vertical">
+    <div class="s7 m6 small-padding vertical">
       <div class="max">
-        <h5>{project.name}</h5>
+        <h5 class="small bold truncate">{project.name}</h5>
         <p
-          class="max lines"
           style="-webkit-line-clamp: 3; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;"
         >
           {project.brief}
         </p>
-        <nav>
-          <button class="border round" onclick={openDialog}>Read More</button>
-        </nav>
       </div>
+      <nav class="small-margin top-margin">
+        <button class="border round" onclick={openDialog}>Read More</button>
+      </nav>
     </div>
   </div>
 
-  <dialog bind:this={dialogElement} class="max no-padding center-align">
-    <article class="scroll no-round surface-container-low">
-      <header class="top row primary-container bottom-margin">
-        <nav>
-          <button
-            onclick={closeDialog}
-            class="absolute left transparent circle no-padding"
-          >
-            <Icon
-              icon="ant-design:close-circle-filled"
-              class="error-container"
-            />
-          </button>
-        </nav>
-        <h3 class="center-align center absolute">{project.name}</h3>
-      </header>
-      <div class="responsive round dialog-responsive">
-        <div class="no-round">
-          <img
-            class="responsive large-height top-round"
-            src={project.image}
-            alt="project"
-          />
-        </div>
+  <dialog bind:this={dialogElement} class="max no-padding scroll">
+    <header class="fixed primary-container">
+      <nav>
+        <button
+          onclick={closeDialog}
+          class="transparent circle"
+          aria-label="Close dialog"
+        >
+          <Icon icon="ant-design:close-circle-filled" width="1.5rem" />
+        </button>
+        <h5 class="small max truncate center-align">{project.name}</h5>
+      </nav>
+    </header>
+    <section class="responsive padding">
+      {#if project.image}
+        <img
+          class="responsive extra top-round"
+          src={project.image}
+          alt={project.name}
+        />
+      {/if}
+      {#if project.tags?.length}
         <div
-          class="row middle-align left-align small-padding surface-container-lowest no-margin bottom-round"
+          class="row wrap middle-align left-align small-padding surface-container-lowest no-margin bottom-round"
         >
           {#each project.tags as tag}
             <div class="chip primary">
-              <p class="bold">{tag}</p>
+              <span class="bold">{tag}</span>
             </div>
           {/each}
         </div>
-        <div
-          class="row middle-align left-align small-padding no-margin bottom-margin"
-        >
-          <p class="bold">
-            Started: {project.startDate.toLocaleString("en-US", {
-              year: "numeric",
-            })}
-          </p>
-          <p class="bold">
-            Completed: {project.endDate.toLocaleString("en-US", {
-              year: "numeric",
-            })}
-          </p>
-        </div>
-        <div class="padding surface-container-high round">
+      {/if}
+      <div class="row wrap middle-align left-align small-padding no-margin">
+        <p class="bold">
+          Started: {project.startDate.toLocaleString("en-US", {
+            year: "numeric",
+          })}
+        </p>
+        <p class="bold">
+          Completed: {project.endDate.toLocaleString("en-US", {
+            year: "numeric",
+          })}
+        </p>
+      </div>
+      {#if project.description}
+        <div class="padding surface-container-high round left-align">
           {@html project.description}
         </div>
-      </div>
-    </article>
+      {/if}
+    </section>
   </dialog>
 </article>
-
-<style scoped>
-  .dialog-responsive {
-    margin-left: 5%;
-    margin-right: 5%;
-  }
-
-  p {
-    text-overflow: ellipsis;
-  }
-
-  h5 {
-    font-size: 24px;
-  }
-
-  @media screen and (max-width: 436px) {
-    p {
-      display: none;
-    }
-  }
-</style>

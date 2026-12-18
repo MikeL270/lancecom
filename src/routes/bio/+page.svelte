@@ -1,1 +1,1 @@
-<h1>Definitely coming soon...</h1>
+<h2 class="small center-align">Definitely coming soon...</h2>

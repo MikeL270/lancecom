@@ -58,128 +58,138 @@
   };
 </script>
 
-<h2 class="small-padding center-align bottom-shadow responsive border">
-  Work History
-</h2>
-<article class="surface-container-lowest center-align responsive border">
-  <div class="medium-height">
-    <table class="center-align border stripes surface-container">
-      <thead class="surface-container-lowest square fixed">
-        <tr>
-          <th>
-            <button
-              class="transparent"
-              onclick={toggleEmploymentStartDateFilter}
-            >
-              Started
-              {#if employmentFilterIdx == 0}
-                <Icon icon="mdi:arrow-drop-up" />
-              {:else if employmentFilterIdx == 1}
-                <Icon icon="mdi:arrow-down-drop" />
-              {:else}
-                <Icon icon="material-symbols:arrow-right" />
-              {/if}
-            </button>
-          </th>
-          <th>
-            <button class="transparent" onclick={toggleEmploymentEndDateFilter}>
-              Ended
-              {#if employmentFilterIdx == 2}
-                <Icon icon="mdi:arrow-drop-up" />
-              {:else if employmentFilterIdx == 3}
-                <Icon icon="mdi:arrow-down-drop" />
-              {:else}
-                <Icon icon="material-symbols:arrow-right" />
-              {/if}
-            </button>
-          </th>
-          <th>Employer</th>
-          <th>Position</th>
-        </tr>
-      </thead>
-      <tbody>
-        {#each filteredEmploymentHistory as work}
+<div class="grid">
+  <article class="s12 l6 surface-container-lowest border round">
+    <h5 class="small center-align">Work History</h5>
+    <div class="scroll">
+      <table class="border stripes surface-container">
+        <thead class="surface-container-lowest">
           <tr>
-            <td
-              >{work.startDate.toLocaleString("en-US", { year: "numeric" })}</td
-            >
-            <td>{work.endDate.toLocaleString("en-US", { year: "numeric" })}</td>
-            <td>{work.employer}</td>
-            <td>{work.position}</td>
+            <th>
+              <button
+                class="transparent"
+                onclick={toggleEmploymentStartDateFilter}
+              >
+                Started
+                {#if employmentFilterIdx == 0}
+                  <Icon icon="mdi:arrow-drop-up" />
+                {:else if employmentFilterIdx == 1}
+                  <Icon icon="mdi:arrow-down-drop" />
+                {:else}
+                  <Icon icon="material-symbols:arrow-right" />
+                {/if}
+              </button>
+            </th>
+            <th>
+              <button
+                class="transparent"
+                onclick={toggleEmploymentEndDateFilter}
+              >
+                Ended
+                {#if employmentFilterIdx == 2}
+                  <Icon icon="mdi:arrow-drop-up" />
+                {:else if employmentFilterIdx == 3}
+                  <Icon icon="mdi:arrow-down-drop" />
+                {:else}
+                  <Icon icon="material-symbols:arrow-right" />
+                {/if}
+              </button>
+            </th>
+            <th>Employer</th>
+            <th>Position</th>
           </tr>
-        {/each}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {#each filteredEmploymentHistory as work}
+            <tr>
+              <td
+                >{work.startDate.toLocaleString("en-US", {
+                  year: "numeric",
+                })}</td
+              >
+              <td>{work.endDate.toLocaleString("en-US", { year: "numeric" })}</td>
+              <td>{work.employer}</td>
+              <td>{work.position}</td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <div class="s12 l6">
+    <article class="surface-container-lowest border round">
+      <h5 class="small center-align">Education</h5>
+      <div class="scroll">
+        <table class="border stripes surface-container">
+          <thead class="surface-container-lowest">
+            <tr>
+              <th>
+                <button
+                  class="transparent"
+                  onclick={toggleEducationStartDateFilter}
+                >
+                  Started
+                  {#if educationFilterIdx == 0}
+                    <Icon icon="mdi:arrow-drop-up" />
+                  {:else if educationFilterIdx == 1}
+                    <Icon icon="mdi:arrow-down-drop" />
+                  {:else}
+                    <Icon icon="material-symbols:arrow-right" />
+                  {/if}
+                </button>
+              </th>
+              <th>Completed</th>
+              <th>Institution</th>
+              <th>Degree</th>
+            </tr>
+          </thead>
+          <tbody>
+            {#each filteredEducationHistory as edu}
+              <tr>
+                <td
+                  >{edu.startDate.toLocaleString("en-US", {
+                    year: "numeric",
+                  })}</td
+                >
+                <td>{edu.endDate.toLocaleString("en-US", { year: "numeric" })}</td>
+                <td>{edu.institution}</td>
+                <td>{edu.degree}</td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <article class="surface-container-lowest border round">
+      <h5 class="small center-align">Certification</h5>
+      <div class="scroll">
+        <table class="border stripes surface-container">
+          <thead class="surface-container-lowest">
+            <tr>
+              <th>Issued</th>
+              <th>Expires</th>
+              <th>Issuer</th>
+              <th>Certification</th>
+            </tr>
+          </thead>
+          <tbody>
+            {#each data.certification as cert}
+              <tr>
+                <td
+                  >{cert.startDate.toLocaleString("en-US", {
+                    year: "numeric",
+                  })}</td
+                >
+                <td>{cert.endDate.toLocaleString("en-US", { year: "numeric" })}</td>
+                <td>{cert.issuer}</td>
+                <td>{cert.certification}</td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      </div>
+    </article>
   </div>
-</article>
-<h2 class="small-padding round center-align bottom-shadow responsive border">
-  Education
-</h2>
-<article class="surface-container-lowest center-align responsive border">
-  <div class="medium-height scroll">
-    <table class="center-align border stripes surface-container">
-      <thead class="surface-container-lowest square fixed">
-        <tr>
-          <th>
-            <button
-              class="transparent"
-              onclick={toggleEducationStartDateFilter}
-            >
-              Started
-              {#if educationFilterIdx == 0}
-                <Icon icon="mdi:arrow-drop-up" />
-              {:else if educationFilterIdx == 1}
-                <Icon icon="mdi:arrow-down-drop" />
-              {:else}
-                <Icon icon="material-symbols:arrow-right" />
-              {/if}
-            </button>
-          </th>
-          <th>Completed</th>
-          <th>Institution</th>
-          <th>Degree</th>
-        </tr>
-      </thead>
-      <tbody>
-        {#each filteredEducationHistory as edu}
-          <tr>
-            <td>{edu.startDate.toLocaleString("en-US", { year: "numeric" })}</td
-            >
-            <td>{edu.endDate.toLocaleString("en-US", { year: "numeric" })}</td>
-            <td>{edu.institution}</td>
-            <td>{edu.degree}</td>
-          </tr>
-        {/each}
-      </tbody>
-    </table>
-  </div>
-</article>
-<h2 class="small-padding round center-align bottom-shadow responsive border">
-  Certification
-</h2>
-<article class="surface-container-lowest center-align responsive border">
-  <div class="medium-height scroll">
-    <table class="center-align border stripes surface-container">
-      <thead class="surface-container-lowest square fixed">
-        <tr>
-          <th>Issued</th>
-          <th>Expires</th>
-          <th>Issuer</th>
-          <th>Certification</th>
-        </tr>
-      </thead>
-      <tbody>
-        {#each data.certification as cert}
-          <tr>
-            <td
-              >{cert.startDate.toLocaleString("en-US", { year: "numeric" })}</td
-            >
-            <td>{cert.endDate.toLocaleString("en-US", { year: "numeric" })}</td>
-            <td>{cert.issuer}</td>
-            <td>{cert.certification}</td>
-          </tr>
-        {/each}
-      </tbody>
-    </table>
-  </div>
-</article>
+</div>

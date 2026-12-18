@@ -85,21 +85,19 @@
   font-style: normal;
 }
 
-/* Media Queries */
-
-@media screen and (max-width: 869px) {
-  h5 {
-    font-size: 12px;
-  }
+/* Lock BeerCSS app shell to viewport so internal main scroll never shifts header */
+:has(> main) {
+  block-size: 100dvh;
+  overflow: hidden;
 }
 
-@media screen and (max-width: 872px) {
-  h1 {
-    font-size: 24px;
-  }
+main.scroll {
+  padding-inline: clamp(1rem, 2vw, 2.5rem) !important;
 }
 
-
+main > section.responsive {
+  max-inline-size: min(100%, 110rem);
+}
 
 .tk9 {
   font-synthesis: none !important;
