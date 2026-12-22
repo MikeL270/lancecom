@@ -39,7 +39,7 @@
   );
 
   let filteredEducationHistory = $derived(
-    [...data.eductation].sort(dateFilters[educationFilterIdx]),
+    [...data.education].sort(dateFilters[educationFilterIdx]),
   );
 
   // ------------------------------------------------------------------------------------------ //

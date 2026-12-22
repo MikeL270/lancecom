@@ -3,7 +3,7 @@ import type { educationEntry } from "../../ts/types";
 
 export const load: PageLoad = ({ params }) => {
   return {
-    eductation: [
+    education: [
       {
         startDate: new Date(2022, 0, 0),
         endDate: new Date(2024, 0, 0),
@@ -83,4 +83,3 @@ export const load: PageLoad = ({ params }) => {
     ],
   };
 };
-

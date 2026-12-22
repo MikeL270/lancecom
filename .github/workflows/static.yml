@@ -5,6 +5,9 @@ on:
   # Runs on pushes targeting the default branch
   push:
     branches: ["main"]
+    paths:
+      - "frontend/**"
+      - ".github/workflows/static.yml"
 
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
@@ -36,17 +39,20 @@ jobs:
         with:
           node-version: 22
           cache: 'yarn'
+          cache-dependency-path: frontend/yarn.lock
       - name: Install Dependencies
+        working-directory: frontend
         run: yarn install --frozen-lockfile
       - name: Build
+        working-directory: frontend
         run: yarn build
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          # Upload entire repository
-          path: './build'
+          # Upload built static site
+          path: './frontend/build'
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5

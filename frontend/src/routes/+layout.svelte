@@ -88,7 +88,7 @@
 </header>
 <main class="max scroll vertical vertical-padding">
   {#key page.url.pathname}
-    <section class="responsive auto-margin page active">
+    <section class="responsive auto-margin page active bottom">
       {@render children()}
     </section>
   {/key}

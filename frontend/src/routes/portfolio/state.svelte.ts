@@ -3,6 +3,19 @@ import type { projectEntry } from "../../ts/types";
 export const portfolioState = $state({
   projects: [
     {
+      name: "Airial Census Software",
+      slug: "airial-pronghorn-counting",
+      startDate: new Date(2024, 10),
+      endDate: "Ongoing",
+      image: "/images/airial.webp",
+      brief:
+        "An open source software for counting program I develop in UW SoC's Koger Lab",
+      tags: ["software", "open source"],
+      description: `
+      <p>More info coming soon...</p>
+      `,
+    },
+    {
       name: "10G Home Server",
       slug: "10g-home-server",
       startDate: new Date(2025, 0),
