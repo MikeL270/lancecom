@@ -17,7 +17,7 @@ pub fn tag_router() -> Router<Arc<AppState>> {
 }
 
 pub async fn all_tags(State(state): State<Arc<AppState>>) -> Result<Json<Vec<Tag>>, AppError> {
-    let tags = Tag::list_page(&state.pool, 10, 0).await?;
+    let tags = Tag::list_all(&state.pool).await?;
     Ok(Json(tags))
 }
 

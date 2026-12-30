@@ -1,19 +1,21 @@
 use chrono::NaiveDate;
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
+use ts_rs::TS;
 
 use crate::models::common::Degree;
 
-crate::impl_readonly_table!(Certification, "public.certifications");
-crate::impl_readonly_table!(Education, "public.education");
-crate::impl_readonly_table!(Institution, "public.institutions");
-crate::impl_readonly_table!(Project, "public.projects");
-crate::impl_readonly_table!(WorkHistory, "public.work_history");
-crate::impl_readonly_table!(Tag, "public.tags");
+crate::impl_readonly_table!(Certification, "public.certifications", paged);
+crate::impl_readonly_table!(Education, "public.education", paged);
+crate::impl_readonly_table!(Institution, "public.institutions", all);
+crate::impl_readonly_table!(Project, "public.projects", paged);
+crate::impl_readonly_table!(WorkHistory, "public.work_history", paged);
+crate::impl_readonly_table!(Tag, "public.tags", all);
 
 // Tables
 
-#[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
+#[derive(Debug, Clone, Serialize, Deserialize, FromRow, TS)]
+#[ts(export)]
 pub struct Certification {
     pub id: i32,
     pub issuer_id: i32,
@@ -24,7 +26,8 @@ pub struct Certification {
     pub credential_url: String,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
+#[derive(Debug, Clone, Serialize, Deserialize, FromRow, TS)]
+#[ts(export)]
 pub struct Education {
     pub id: i32,
     pub institution_id: i32,
@@ -34,7 +37,8 @@ pub struct Education {
     pub finished: Option<NaiveDate>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
+#[derive(Debug, Clone, Serialize, Deserialize, FromRow, TS)]
+#[ts(export)]
 pub struct Institution {
     pub id: i32,
     pub name: String,
@@ -43,7 +47,8 @@ pub struct Institution {
     pub location: String,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
+#[derive(Debug, Clone, Serialize, Deserialize, FromRow, TS)]
+#[ts(export)]
 pub struct Project {
     pub id: i32,
     pub slug: String,
@@ -55,7 +60,8 @@ pub struct Project {
     pub end_date: Option<NaiveDate>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
+#[derive(Debug, Clone, Serialize, Deserialize, FromRow, TS)]
+#[ts(export)]
 pub struct WorkHistory {
     pub id: i32,
     pub employer_id: i32,
@@ -65,7 +71,8 @@ pub struct WorkHistory {
     pub description: String,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
+#[derive(Debug, Clone, Serialize, Deserialize, FromRow, TS)]
+#[ts(export)]
 pub struct Tag {
     pub id: i32,
     pub name: String,

@@ -2,7 +2,7 @@ use axum::Router;
 use shared::dbase::connect;
 use std::net::SocketAddr;
 use std::sync::Arc;
-use tower_http::trace::TraceLayer;
+use tower_http::{cors::CorsLayer, trace::TraceLayer};
 
 use tracing::log::info;
 use tracing_subscriber::EnvFilter;
@@ -11,10 +11,21 @@ use public_api::AppState;
 use public_api::routers::projects::project_router;
 use public_api::routers::tags::tag_router;
 
+use axum::http::{HeaderValue, Method};
+
 #[tokio::main]
 async fn main() {
     dotenv::dotenv().ok();
     let db_url = std::env::var("DATABASE_URL").expect("DATABASE_URL must be set");
+    let origin = std::env::var("ALLOWED_ORIGIN")
+        .unwrap_or_else(|_| "http://localhost:5173".to_string())
+        .parse::<HeaderValue>()
+        .expect("invalid ALLOWED_ORIGIN");
+
+    let cors = CorsLayer::new()
+        .allow_origin(origin)
+        .allow_methods([Method::GET]);
+
     let pool_res = connect(&db_url, 5).await;
 
     let pool = match pool_res {
@@ -36,6 +47,7 @@ async fn main() {
         .nest("/tags", tag_router())
         .nest("/projects", project_router())
         .with_state(shared_state)
+        .layer(cors)
         .layer(TraceLayer::new_for_http());
 
     let addr = SocketAddr::from(([127, 0, 0, 1], 3000));

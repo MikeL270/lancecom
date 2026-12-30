@@ -24,10 +24,10 @@
         <shield-font>
           First student in the UWYO School of Computing's Applied Software
           Development program. Recently worked as a Computation Research Aide
-          Senior at Argonne National Laboratory in the Performance and
-          Engineering Group of the Argonne Leadership Comupting Facility for the
-          summer of 2026. Interested in high performance computing and
-          scientific software.
+          Senior at Argonne National Laboratory in the Performance Engineering
+          Group of the Argonne Leadership Comupting Facility for the summer of
+          2026. Interested in high performance computing and scientific
+          software.
         </shield-font>
       </p>
     </div>

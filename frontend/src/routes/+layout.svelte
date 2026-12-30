@@ -86,48 +86,48 @@
     </button>
   </nav>
 </header>
-<main class="max scroll vertical vertical-padding">
+<main class="max scroll vertical-padding">
   {#key page.url.pathname}
     <section class="responsive auto-margin page active bottom">
       {@render children()}
     </section>
   {/key}
+  <footer class="row wrap center-align small-padding">
+    <span>&copy; {date} Michael Lance All rights reserved</span>
+    <a
+      target="_blank"
+      rel="noopener noreferrer"
+      href="https://github.com/MikeL270"
+    >
+      <Icon icon="mdi:github" width="1.5rem" />
+    </a>
+    <a
+      target="_blank"
+      rel="noopener noreferrer"
+      href="https://www.linkedin.com/in/michael-lance-579714408"
+    >
+      <Icon icon="akar-icons:linkedin-box-fill" width="1.5rem" />
+    </a>
+    <a
+      target="_blank"
+      rel="noopener noreferrer"
+      href="https://www.instagram.com/michaelwave443/"
+    >
+      <Icon icon="akar-icons:instagram-fill" width="1.5rem" />
+    </a>
+    <a
+      target="_blank"
+      rel="noopener noreferrer"
+      href="https://www.facebook.com/profile.php?id=61589429966153"
+    >
+      <Icon icon="akar-icons:facebook-fill" width="1.5rem" />
+    </a>
+    <a
+      target="_blank"
+      rel="noopener noreferrer"
+      href="https://orcid.org/0009-0007-9011-2952"
+    >
+      <Icon icon="thesvg-color:orcid" width="1.5rem" />
+    </a>
+  </footer>
 </main>
-<footer class="row wrap center-align surface-container-low small-padding">
-  <span>&copy; {date} Michael Lance All rights reserved</span>
-  <a
-    target="_blank"
-    rel="noopener noreferrer"
-    href="https://github.com/MikeL270"
-  >
-    <Icon icon="mdi:github" width="1.5rem" />
-  </a>
-  <a
-    target="_blank"
-    rel="noopener noreferrer"
-    href="https://www.linkedin.com/in/michael-lance-579714408"
-  >
-    <Icon icon="akar-icons:linkedin-box-fill" width="1.5rem" />
-  </a>
-  <a
-    target="_blank"
-    rel="noopener noreferrer"
-    href="https://www.instagram.com/michaelwave443/"
-  >
-    <Icon icon="akar-icons:instagram-fill" width="1.5rem" />
-  </a>
-  <a
-    target="_blank"
-    rel="noopener noreferrer"
-    href="https://www.facebook.com/profile.php?id=61589429966153"
-  >
-    <Icon icon="akar-icons:facebook-fill" width="1.5rem" />
-  </a>
-  <a
-    target="_blank"
-    rel="noopener noreferrer"
-    href="https://orcid.org/0009-0007-9011-2952"
-  >
-    <Icon icon="thesvg-color:orcid" width="1.5rem" />
-  </a>
-</footer>

@@ -1,23 +1,54 @@
 #[macro_export]
 macro_rules! impl_readonly_table {
-    ($ty:ty, $table:literal) => {
-        impl $ty {
-            pub async fn list_page(
+        ($ty:ty, $table:literal, all) => {
+            $crate::impl_readonly_table!(@get_by_id $ty, $table);
+
+            impl $ty {
+                pub async fn list_all(pool: &sqlx::PgPool) -> Result<Vec<$ty>, sqlx::Error> {
+                    sqlx::query_as::<_, $ty>(concat!("SELECT * FROM ", $table, " ORDER BY id"))
+                        .fetch_all(pool)
+                        .await
+                }
+            }
+        };
+
+        ($ty:ty, $table:literal, paged) => {
+            $crate::impl_readonly_table!(@get_by_id $ty, $table);
+
+            impl $ty {
+                pub async fn list_page(
                 pool: &sqlx::PgPool,
                 limit: i64,
                 offset: i64,
-            ) -> Result<Vec<$ty>, sqlx::Error> {
-                sqlx::query_as::<_, $ty>(concat!(
-                    "SELECT * FROM ",
+            ) -> Result<$crate::models::common::Paginated<$ty>, sqlx::Error> {
+                let rows = sqlx::query_as::<_, $crate::models::common::RowWithTotal<$ty>>(concat!(
+                    "SELECT *, COUNT(*) OVER() AS total FROM ",
                     $table,
                     " ORDER BY id LIMIT $1 OFFSET $2"
                 ))
                 .bind(limit)
                 .bind(offset)
                 .fetch_all(pool)
-                .await
-            }
+                .await?;
 
+                let total = rows.first().map(|r| r.total).unwrap_or(0);
+                let items = rows.into_iter().map(|r| r.item).collect();
+                let safe_limit = limit.max(1);
+                let total_pages = (total + safe_limit - 1) / safe_limit;
+
+                Ok($crate::models::common::Paginated {
+                    items,
+                    total,
+                    total_pages,
+                    limit,
+                    offset,
+                })
+            }
+        }
+    };
+
+    (@get_by_id $ty:ty, $table:literal) => {
+        impl $ty {
             pub async fn get_by_id(
                 pool: &sqlx::PgPool,
                 id: i32,

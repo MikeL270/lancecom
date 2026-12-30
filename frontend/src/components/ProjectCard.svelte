@@ -1,10 +1,10 @@
 <script lang="ts">
-  import type { projectEntry } from "../ts/types";
+  import type { Project } from "../ts/generated/Project";
   import Icon from "@iconify/svelte";
   import { tick } from "svelte";
   import { goto } from "$app/navigation";
 
-  export let project: projectEntry;
+  export let project: Project;
 
   export let open: boolean = false;
 
@@ -31,25 +31,23 @@
   }
 </script>
 
-<article class="no-padding border no-scroll">
-  <div class="grid no-space">
-    <div class="s5 m6">
-      {#if project.image}
+<article class="no-padding border no-scroll project-card">
+  <div class="grid no-space card-grid">
+    <div class="s5 m6 card-media">
+      {#if project.cover_image_url}
         <img
-          class="small-height responsive"
-          src={project.image}
+          class="responsive"
+          src={project.cover_image_url}
           alt={project.name}
         />
       {:else}
-        <Icon class="small-height responsive" icon="ix:no-image" />
+        <Icon class="responsive" icon="ix:no-image" />
       {/if}
     </div>
-    <div class="s7 m6 small-padding vertical">
-      <div class="max">
+    <div class="s7 m6 small-padding vertical card-body">
+      <div class="max card-copy">
         <h5 class="small bold truncate">{project.name}</h5>
-        <p
-          style="-webkit-line-clamp: 3; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;"
-        >
+        <p class="card-brief">
           {project.brief}
         </p>
       </div>
@@ -73,35 +71,29 @@
       </nav>
     </header>
     <section class="responsive padding">
-      {#if project.image}
+      {#if project.cover_image_url}
         <img
           class="responsive extra top-round"
-          src={project.image}
+          src={project.cover_image_url}
           alt={project.name}
         />
       {/if}
-      {#if project.tags?.length}
-        <div
-          class="row wrap middle-align left-align small-padding surface-container-lowest no-margin bottom-round"
-        >
-          {#each project.tags as tag}
-            <div class="chip primary">
-              <span class="bold">{tag}</span>
-            </div>
-          {/each}
-        </div>
-      {/if}
       <div class="row wrap middle-align left-align small-padding no-margin">
         <p class="bold">
-          Started: {project.startDate.toLocaleString("en-US", {
+          Started: {new Date(project.start_date).toLocaleString("en-US", {
             year: "numeric",
           })}
         </p>
-        <p class="bold">
-          Completed: {project.endDate.toLocaleString("en-US", {
-            year: "numeric",
-          })}
-        </p>
+        {#if project.end_date != null}
+          <p class="bold">
+            Completed: {new Date(project.end_date as string).toLocaleString(
+              "en-US",
+              {
+                year: "numeric",
+              },
+            )}
+          </p>
+        {/if}
       </div>
       {#if project.description}
         <div class="padding surface-container-high round left-align">
@@ -111,3 +103,42 @@
     </section>
   </dialog>
 </article>
+
+<style>
+  .project-card {
+    block-size: 13rem;
+  }
+
+  .card-grid {
+    block-size: 100%;
+  }
+
+  .card-media {
+    block-size: 100%;
+    overflow: hidden;
+  }
+
+  .card-media img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .card-body {
+    block-size: 100%;
+    min-inline-size: 0;
+  }
+
+  .card-copy {
+    min-block-size: 0;
+    overflow: hidden;
+  }
+
+  .card-brief {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+  }
+</style>
