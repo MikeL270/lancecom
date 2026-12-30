@@ -11,3 +11,6 @@ shared = { version = "0.1.0", path = "../shared" }
 tokio = { version = "1.55.0", features = ["rt-multi-thread", "macros", "signal"] }
 tower-http = { version = "0.7.1", features = ["cors", "trace"] }
 tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
+
+
