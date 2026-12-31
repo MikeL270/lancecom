@@ -59,7 +59,7 @@
       <button type="submit" class="large right-round">Search</button>
     </nav>
   </form>
-  <div class="row wrap">
+  <div class="row wrap small-padding">
     <div class="field label suffix round border">
       <select bind:value={selectedId} id="tag-selector" onchange={applyTag}>
         <option value={-1} disabled hidden>Apply Tags...</option>

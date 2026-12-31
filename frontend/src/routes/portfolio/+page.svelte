@@ -1,14 +1,14 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { loadingState } from "../../ts/loading.svelte";
   import { SvelteSet } from "svelte/reactivity";
   import Icon from "@iconify/svelte";
-  import { getAllProjects } from "../../ts/api/projects";
-  import { getAllTags } from "../../ts/api/tags";
 
   import type { Project, Tag } from "../../ts/generated/models";
   import type { Paginated } from "../../ts/generated/pagination";
   import ProjectCard from "../../components/ProjectCard.svelte";
   import SearchFilter from "../../components/SearchFilter.svelte";
+  import { fetchProjects, fetchTags } from "../../ts/api/client";
 
   let options = $state({ limit: 4, offset: 0 });
 
@@ -30,14 +30,14 @@
   });
 
   async function getProjects() {
-    pages = await getAllProjects({
+    pages = await fetchProjects({
       ...options,
       tags: selectedIds.size ? [...selectedIds].join(",") : undefined,
     });
   }
 
   async function getTags() {
-    tags = await getAllTags();
+    tags = await fetchTags();
   }
 
   async function movePage(new_offset: number) {
@@ -75,21 +75,28 @@
   }
 </script>
 
-<div>
+<svelte:head>
+  <link rel="preload" as="image" href="/images/romeo_loading.webp" />
+  <link rel="preload" as="image" href="/images/runtly_not_found.webp" />
+</svelte:head>
+
+<div class="portfolio-page">
   <SearchFilter {tags} {selectedIds} bind:search onchange={() => movePage(0)} />
-  {#if pages && pages.items.length > 0}
-    <div class="grid">
-      {#each pages?.items as project}
-        <div class="s12 l6">
-          <ProjectCard {project} open={false} />
-        </div>
-      {/each}
+  {#if pages && pages.items.length > 0 && !loadingState.visible}
+    <div class="middle-align state-center">
+      <div class="grid max">
+        {#each pages?.items as project}
+          <div class="s12 l6">
+            <ProjectCard {project} open={false} />
+          </div>
+        {/each}
+      </div>
     </div>
-  {:else}
-    <div class="middle-align center-align vertical-padding">
+  {:else if pages && pages.items.length == 0 && !loadingState.visible}
+    <div class="middle-align center-align state-center">
       <div>
         <img
-          class="medium-height"
+          class="small-height"
           src="/images/runtly_not_found.webp"
           alt="Runtly (puppy)"
         />
@@ -97,6 +104,16 @@
         <p>
           This page is as empty as Runtly's head. Try updating your selection.
         </p>
+      </div>
+    </div>
+  {:else if loadingState.visible}
+    <div class="middle-align center-align state-center">
+      <div class="shape loading-indicator small-width small-height rotate">
+        <img
+          class="responsive"
+          src="/images/romeo_loading.webp"
+          alt="Romeo (puppy)"
+        />
       </div>
     </div>
   {/if}
@@ -141,3 +158,15 @@
     {/if}
   </div>
 </div>
+
+<style>
+  .portfolio-page {
+    display: flex;
+    flex-direction: column;
+    min-block-size: calc(100dvh - 10.5rem);
+  }
+
+  .state-center {
+    flex: 1;
+  }
+</style>
