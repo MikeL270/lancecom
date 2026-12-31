@@ -47,6 +47,49 @@ macro_rules! impl_readonly_table {
         }
     };
 
+     ($ty:ty, $table:literal, $join_table:literal, $fk_col:literal, paged) => {
+        $crate::impl_readonly_table!(@get_by_id $ty, $table);
+
+        impl $ty {
+            pub async fn list_page(
+                pool: &sqlx::PgPool,
+                limit: i64,
+                offset: i64,
+                tag_ids: &[i32],
+            ) -> Result<$crate::models::common::Paginated<$ty>, sqlx::Error> {
+                let rows = sqlx::query_as::<_, $crate::models::common::RowWithTotal<$ty>>(concat!(
+                    "SELECT t.*, COUNT(*) OVER() AS total FROM ",
+                    $table,
+                    " t WHERE (cardinality($3::int[]) = 0 OR (",
+                    "SELECT COUNT(DISTINCT j.tag_id) FROM ",
+                    $join_table,
+                    " j WHERE j.",
+                    $fk_col,
+                    " = t.id AND j.tag_id = ANY($3)",
+                    ") = cardinality($3)) ORDER BY t.id LIMIT $1 OFFSET $2"
+                ))
+                .bind(limit)
+                .bind(offset)
+                .bind(tag_ids)
+                .fetch_all(pool)
+                .await?;
+
+                let total = rows.first().map(|r| r.total).unwrap_or(0);
+                let items = rows.into_iter().map(|r| r.item).collect();
+                let safe_limit = limit.max(1);
+                let total_pages = (total + safe_limit - 1) / safe_limit;
+
+                Ok($crate::models::common::Paginated {
+                    items,
+                    total,
+                    total_pages,
+                    limit,
+                    offset,
+                })
+            }
+        }
+    };
+
     (@get_by_id $ty:ty, $table:literal) => {
         impl $ty {
             pub async fn get_by_id(

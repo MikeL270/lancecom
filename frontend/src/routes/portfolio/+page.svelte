@@ -1,13 +1,20 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { SvelteSet } from "svelte/reactivity";
   import Icon from "@iconify/svelte";
   import { getAllProjects } from "../../ts/api/projects";
-  import ProjectCard from "../../components/ProjectCard.svelte";
-  import type { Project } from "../../ts/generated/Project";
-  import type { Paginated } from "../../ts/generated/Paginated";
+  import { getAllTags } from "../../ts/api/tags";
 
-  let per_page: number = $state(1);
-  let offset: number = $state(0);
+  import type { Project, Tag } from "../../ts/generated/models";
+  import type { Paginated } from "../../ts/generated/pagination";
+  import ProjectCard from "../../components/ProjectCard.svelte";
+  import SearchFilter from "../../components/SearchFilter.svelte";
+
+  let options = $state({ limit: 4, offset: 0 });
+
+  let tags = $state<Tag[]>([]);
+  const selectedIds = new SvelteSet<number>();
+  let search = $state("");
   let pages = $state<Paginated<Project> | null>(null);
 
   let current_page: number = $derived(
@@ -19,15 +26,22 @@
   );
 
   onMount(async () => {
-    await getProjects();
+    await Promise.all([getProjects(), getTags()]);
   });
 
   async function getProjects() {
-    pages = await getAllProjects(per_page, offset);
+    pages = await getAllProjects({
+      ...options,
+      tags: selectedIds.size ? [...selectedIds].join(",") : undefined,
+    });
+  }
+
+  async function getTags() {
+    tags = await getAllTags();
   }
 
   async function movePage(new_offset: number) {
-    offset = new_offset;
+    options.offset = new_offset;
 
     await getProjects();
   }
@@ -62,32 +76,42 @@
 </script>
 
 <div>
-  <nav class="no-space">
-    <div class="max field border prefix left-round">
-      <Icon icon="material-symbols:search" />
-      <input type="text" id="search" />
+  <SearchFilter {tags} {selectedIds} bind:search onchange={() => movePage(0)} />
+  {#if pages && pages.items.length > 0}
+    <div class="grid">
+      {#each pages?.items as project}
+        <div class="s12 l6">
+          <ProjectCard {project} open={false} />
+        </div>
+      {/each}
     </div>
-    <button class="large right-round">Search</button>
-  </nav>
-  <div class="grid">
-    {#each pages?.items as project}
-      <div class="s12 l6">
-        <ProjectCard {project} open={false} />
+  {:else}
+    <div class="middle-align center-align vertical-padding">
+      <div>
+        <img
+          class="medium-height"
+          src="/images/runtly_not_found.webp"
+          alt="Runtly (puppy)"
+        />
+        <h5>No projects found!</h5>
+        <p>
+          This page is as empty as Runtly's head. Try updating your selection.
+        </p>
       </div>
-    {/each}
-  </div>
-  {#if pages?.total_pages != undefined}
+    </div>
+  {/if}
+  {#if pages?.total_pages != undefined && pages?.total_pages > 0}
     <p class="info">
       Showing {current_page} of {pages?.total_pages}
       pages | {pages.total} total projects
     </p>
   {/if}
   <div class="row align-middle center-align">
-    {#if pages?.total_pages != undefined}
+    {#if pages && pages.total_pages > 0}
       <button
         class="fill square small"
-        disabled={offset <= 1}
-        onclick={() => movePage(offset - per_page)}
+        disabled={options.offset <= 1}
+        onclick={() => movePage(options.offset - options.limit)}
       >
         <Icon icon="material-symbols:keyboard-double-arrow-left" />
       </button>
@@ -100,7 +124,7 @@
             class="square small border"
             class:primary={page === current_page}
             class:fill={page === current_page}
-            onclick={() => movePage((page - 1) * per_page)}
+            onclick={() => movePage((page - 1) * options.limit)}
           >
             {page}
           </button>
@@ -110,7 +134,7 @@
       <button
         class="fill square small"
         disabled={current_page == pages.total_pages}
-        onclick={() => movePage(offset + per_page)}
+        onclick={() => movePage(options.offset + options.limit)}
       >
         <Icon icon="material-symbols:keyboard-double-arrow-right" />
       </button>

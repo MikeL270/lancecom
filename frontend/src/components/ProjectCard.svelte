@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Project } from "../ts/generated/Project";
+  import type { Project } from "../ts/generated/models";
   import Icon from "@iconify/svelte";
   import { tick } from "svelte";
   import { goto } from "$app/navigation";
@@ -44,7 +44,7 @@
         <Icon class="responsive" icon="ix:no-image" />
       {/if}
     </div>
-    <div class="s7 m6 small-padding vertical card-body">
+    <div class="s7 m6 medium-padding vertical card-body">
       <div class="max card-copy">
         <h5 class="small bold truncate">{project.name}</h5>
         <p class="card-brief">

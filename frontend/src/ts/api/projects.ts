@@ -1,19 +1,18 @@
-import type { Paginated } from "../../ts/generated/Paginated";
-import type { Project } from "../generated/Project";
+import type { Paginated, FilteredPagination } from "../generated/pagination";
+import type { Project } from "../generated/models";
+import { toSearchParams } from "./helpers";
 import { PUBLIC_API_URL } from "$env/static/public";
 
 export async function getAllProjects(
-  limit: number,
-  offset: number,
+  options: FilteredPagination,
 ): Promise<Paginated<Project>> {
-  const resp = await fetch(
-    `${PUBLIC_API_URL}/projects?limit=${limit}&offset=${offset}`,
-    {
-      method: "GET",
-    },
-  );
+  const query = toSearchParams(options);
+
+  const resp = await fetch(`${PUBLIC_API_URL}/projects?${query}`, {
+    method: "GET",
+  });
 
   if (!resp.ok) throw new Error("oops");
 
-  return await resp.json();
+  return (await resp.json()) as Paginated<Project>;
 }

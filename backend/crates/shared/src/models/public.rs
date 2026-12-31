@@ -7,15 +7,27 @@ use crate::models::common::Degree;
 
 crate::impl_readonly_table!(Certification, "public.certifications", paged);
 crate::impl_readonly_table!(Education, "public.education", paged);
-crate::impl_readonly_table!(Institution, "public.institutions", all);
-crate::impl_readonly_table!(Project, "public.projects", paged);
+crate::impl_readonly_table!(
+    Institution,
+    "public.institutions",
+    "public.institution_tags",
+    "institution_id",
+    paged
+);
+crate::impl_readonly_table!(
+    Project,
+    "public.projects",
+    "public.project_tags",
+    "project_id",
+    paged
+);
 crate::impl_readonly_table!(WorkHistory, "public.work_history", paged);
 crate::impl_readonly_table!(Tag, "public.tags", all);
 
 // Tables
 
 #[derive(Debug, Clone, Serialize, Deserialize, FromRow, TS)]
-#[ts(export)]
+#[ts(export, export_to = "models.ts")]
 pub struct Certification {
     pub id: i32,
     pub issuer_id: i32,
@@ -27,7 +39,7 @@ pub struct Certification {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, FromRow, TS)]
-#[ts(export)]
+#[ts(export, export_to = "models.ts")]
 pub struct Education {
     pub id: i32,
     pub institution_id: i32,
@@ -38,7 +50,7 @@ pub struct Education {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, FromRow, TS)]
-#[ts(export)]
+#[ts(export, export_to = "models.ts")]
 pub struct Institution {
     pub id: i32,
     pub name: String,
@@ -48,7 +60,7 @@ pub struct Institution {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, FromRow, TS)]
-#[ts(export)]
+#[ts(export, export_to = "models.ts")]
 pub struct Project {
     pub id: i32,
     pub slug: String,
@@ -61,7 +73,7 @@ pub struct Project {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, FromRow, TS)]
-#[ts(export)]
+#[ts(export, export_to = "models.ts")]
 pub struct WorkHistory {
     pub id: i32,
     pub employer_id: i32,
@@ -72,8 +84,9 @@ pub struct WorkHistory {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, FromRow, TS)]
-#[ts(export)]
+#[ts(export, export_to = "models.ts")]
 pub struct Tag {
     pub id: i32,
     pub name: String,
+    pub icon: String,
 }

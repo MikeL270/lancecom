@@ -8,7 +8,7 @@ use std::sync::Arc;
 
 use crate::AppState;
 use crate::error::AppError;
-use shared::models::common::{Paginated, Pagination};
+use shared::models::common::{FilteredPagination, Paginated};
 use shared::models::public::Project;
 
 pub fn project_router() -> Router<Arc<AppState>> {
@@ -19,12 +19,25 @@ pub fn project_router() -> Router<Arc<AppState>> {
 
 pub async fn all_projects(
     State(state): State<Arc<AppState>>,
-    Query(params): Query<Pagination>,
+    Query(params): Query<FilteredPagination>,
 ) -> Result<Json<Paginated<Project>>, AppError> {
     let limit = params.limit.unwrap_or(4).clamp(1, 100);
     let offset = params.offset.unwrap_or(0).max(0);
 
-    let projects = Project::list_page(&state.pool, limit, offset).await?;
+    let tag_ids: Vec<i32> = match params.tags.as_deref() {
+        None | Some("") => Vec::new(),
+        Some(raw) => raw
+            .split(',')
+            .filter(|s| !s.is_empty())
+            .map(|s| {
+                s.trim()
+                    .parse::<i32>()
+                    .map_err(|_| AppError::BadRequest(format!("invalid tag id: {s}")))
+            })
+            .collect::<Result<Vec<_>, _>>()?,
+    };
+
+    let projects = Project::list_page(&state.pool, limit, offset, &tag_ids).await?;
     Ok(Json(projects))
 }
 

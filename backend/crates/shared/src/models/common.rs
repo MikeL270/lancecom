@@ -5,7 +5,7 @@ use ts_rs::TS;
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, sqlx::Type, TS)]
 #[sqlx(type_name = "degree", rename_all = "lowercase")]
 #[serde(rename_all = "lowercase")]
-#[ts(export)]
+#[ts(export, export_to = "models.ts")]
 pub enum Degree {
     Aas,
     As,
@@ -14,14 +14,28 @@ pub enum Degree {
     PhD,
 }
 
-#[derive(Deserialize)]
+#[derive(Debug, Clone, Deserialize, TS)]
+#[ts(export, export_to = "pagination.ts")]
 pub struct Pagination {
+    #[ts(optional, type = "number")]
     pub limit: Option<i64>,
+    #[ts(optional, type = "number")]
     pub offset: Option<i64>,
 }
 
+#[derive(Debug, Clone, Deserialize, TS)]
+#[ts(export, export_to = "pagination.ts")]
+pub struct FilteredPagination {
+    #[ts(optional, type = "number")]
+    pub limit: Option<i64>,
+    #[ts(optional, type = "number")]
+    pub offset: Option<i64>,
+    #[ts(optional)]
+    pub tags: Option<String>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
-#[ts(export)]
+#[ts(export, export_to = "pagination.ts")]
 pub struct Paginated<T> {
     pub items: Vec<T>,
     #[ts(type = "number")]
