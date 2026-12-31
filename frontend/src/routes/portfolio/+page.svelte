@@ -8,9 +8,10 @@
   import type { Paginated } from "../../ts/generated/pagination";
   import ProjectCard from "../../components/ProjectCard.svelte";
   import SearchFilter from "../../components/SearchFilter.svelte";
-  import { fetchProjects, fetchTags } from "../../ts/api/client";
+  import { fetchProjects, fetchTags, ApiError } from "../../ts/api/client";
 
-  let options = $state({ limit: 4, offset: 0 });
+  let options = $state({ limit: 6, offset: 0 });
+  let error = $state<string | null>(null);
 
   let tags = $state<Tag[]>([]);
   const selectedIds = new SvelteSet<number>();
@@ -30,10 +31,18 @@
   });
 
   async function getProjects() {
-    pages = await fetchProjects({
-      ...options,
-      tags: selectedIds.size ? [...selectedIds].join(",") : undefined,
-    });
+    error = null;
+    try {
+      pages = await fetchProjects({
+        ...options,
+        tags: selectedIds.size ? [...selectedIds].join(",") : undefined,
+      });
+    } catch (e) {
+      error =
+        e instanceof ApiError
+          ? `Error ${e.status}: ${e.message}`
+          : "Unable to reach the server.";
+    }
   }
 
   async function getTags() {
@@ -82,7 +91,22 @@
 
 <div class="portfolio-page">
   <SearchFilter {tags} {selectedIds} bind:search onchange={() => movePage(0)} />
-  {#if pages && pages.items.length > 0 && !loadingState.visible}
+  {#if error}
+    <div class="middle-align center-align state-center vertical">
+      <div class="row center-align">
+        <Icon icon="fluent:cloud-error-48-regular" width="8em" height="8em"
+        ></Icon>
+        <h2>{error}</h2>
+      </div>
+      <button
+        class="large-elevate extra"
+        onclick={async () => await Promise.all([getProjects(), getTags()])}
+      >
+        <Icon icon="carbon:retry-failed" />
+        Retry</button
+      >
+    </div>
+  {:else if pages && pages.items.length > 0 && !loadingState.visible}
     <div class="middle-align state-center">
       <div class="grid max">
         {#each pages?.items as project}
@@ -116,6 +140,8 @@
         />
       </div>
     </div>
+  {:else}
+    <div class="state-center"></div>
   {/if}
   {#if pages?.total_pages != undefined && pages?.total_pages > 0}
     <p class="info">
