@@ -7,13 +7,16 @@
   import type {
     Institution,
     ProjectStub,
+    ProjectDetail,
     Tag,
   } from "../../ts/generated/models";
   import type { Paginated } from "../../ts/generated/pagination";
   import ProjectCard from "../../components/ProjectCard.svelte";
+  import ProjectPage from "../../components/ProjectPage.svelte";
   import SearchFilter from "../../components/SearchFilter.svelte";
   import {
     fetchProjects,
+    fetchProjectById,
     fetchTags,
     fetchInstitutions,
     ApiError,
@@ -29,7 +32,10 @@
   const selectedInstitutionIds = new SvelteSet<number>();
 
   let search = $state("");
+
   let pages = $state<Paginated<ProjectStub> | null>(null);
+  let project: ProjectDetail | null = $state(null);
+  let pageOpen = $state(false);
 
   let current_page: number = $derived(
     pages ? Math.floor(pages.offset / pages.limit) + 1 : 0,
@@ -68,6 +74,20 @@
           ? `Error ${e.status}: ${e.message}`
           : "Unable to reach the server.";
     }
+  }
+
+  async function openProject(id: number) {
+    error = null;
+    try {
+      project = await fetchProjectById(id);
+    } catch (e) {
+      error =
+        e instanceof ApiError
+          ? `Error ${e.status}: ${e.message}`
+          : "Unable to reach the server.";
+    }
+
+    pageOpen = true;
   }
 
   async function getTags() {
@@ -159,7 +179,7 @@
         <div class="grid max">
           {#each pages?.items as project}
             <div class="s12 l6">
-              <ProjectCard {project} />
+              <ProjectCard {project} onopen={() => openProject(project.id)} />
             </div>
           {/each}
         </div>
@@ -246,6 +266,9 @@
     {/if}
   </div>
 </div>
+
+<ProjectPage project={project as ProjectDetail} bind:open={pageOpen}
+></ProjectPage>
 
 <style>
   .portfolio-page {

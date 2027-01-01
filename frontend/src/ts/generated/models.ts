@@ -10,6 +10,8 @@ export type Institution = { id: number, name: string, logo_url: string, website:
 
 export type Project = { description: string, id: number, slug: string, name: string, brief: string, cover_image_url: string | null, start_date: string, end_date: string | null, };
 
+export type ProjectDetail = { employer: Institution, sponsors: Array<Institution>, tags: Array<Tag>, description: string, id: number, slug: string, name: string, brief: string, cover_image_url: string | null, start_date: string, end_date: string | null, };
+
 export type ProjectStub = { id: number, slug: string, name: string, brief: string, cover_image_url: string | null, start_date: string, end_date: string | null, };
 
 export type Tag = { id: number, name: string, icon: string, };

@@ -16,7 +16,6 @@ crate::impl_readonly_table!(
     "project_id",
     paged
 );
-crate::impl_readonly_table!(Project, "public.projects", paged);
 crate::impl_readonly_table!(WorkHistory, "public.work_history", paged);
 crate::impl_readonly_table!(Tag, "public.tags", all);
 
@@ -74,6 +73,20 @@ pub struct Project {
     #[sqlx(flatten)]
     pub stub: ProjectStub,
     pub description: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, FromRow, TS)]
+#[ts(export, export_to = "models.ts")]
+pub struct ProjectDetail {
+    #[serde(flatten)]
+    #[sqlx(flatten)]
+    pub project: Project,
+    #[ts(as = "Institution")]
+    pub employer: sqlx::types::Json<Institution>,
+    #[ts(as = "Vec<Institution>")]
+    pub sponsors: sqlx::types::Json<Vec<Institution>>,
+    #[ts(as = "Vec<Tag>")]
+    pub tags: sqlx::types::Json<Vec<Tag>>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, FromRow, TS)]

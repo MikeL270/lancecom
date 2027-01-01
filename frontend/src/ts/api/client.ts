@@ -1,6 +1,6 @@
 import { PUBLIC_API_URL } from "$env/static/public";
 import type {
-  Project,
+  ProjectDetail,
   ProjectStub,
   Tag,
   Institution,
@@ -56,7 +56,7 @@ export const fetchProjects = (params: FilteredPagination) =>
   apiFetch<Paginated<ProjectStub>>("/projects", params);
 
 export const fetchProjectById = (id: number) =>
-  apiFetch<Project>(`/projects/${id}`);
+  apiFetch<ProjectDetail>(`/projects/${id}`);
 
 // Tags
 

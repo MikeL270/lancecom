@@ -9,7 +9,7 @@ use std::sync::Arc;
 use crate::AppState;
 use crate::error::AppError;
 use shared::models::common::{FilteredPagination, Paginated};
-use shared::models::public::{Project, ProjectStub};
+use shared::models::public::{ProjectDetail, ProjectStub};
 
 use crate::routers::common::parse_query_to_id;
 
@@ -36,8 +36,8 @@ pub async fn stubs(
 pub async fn by_id(
     State(state): State<Arc<AppState>>,
     Path(id): Path<i32>,
-) -> Result<Json<Project>, AppError> {
-    let project = Project::get_by_id(&state.pool, id)
+) -> Result<Json<ProjectDetail>, AppError> {
+    let project = ProjectDetail::get_by_id(&state.pool, id)
         .await?
         .ok_or(AppError::NotFound)?;
     Ok(Json(project))

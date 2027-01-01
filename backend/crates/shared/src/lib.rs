@@ -3,4 +3,5 @@ pub use sqlx::PgPool;
 
 pub mod dbase;
 pub mod macros;
+pub mod methods;
 pub mod models;
