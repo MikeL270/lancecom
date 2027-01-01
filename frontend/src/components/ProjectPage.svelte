@@ -31,7 +31,11 @@
           class="transparent circle"
           aria-label="Close dialog"
         >
-          <Icon icon="ant-design:close-circle-filled" width="1.5rem" />
+          <Icon
+            icon="ant-design:close-circle-filled"
+            width="1.5rem"
+            style="color: #e81717"
+          />
         </button>
         <h5 class="small max truncate center-align">{project.name}</h5>
       </nav>

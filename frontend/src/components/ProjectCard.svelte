@@ -23,7 +23,7 @@
         <Icon class="responsive" icon="ix:no-image" />
       {/if}
       <div
-        class="absolute bottom left right surface-variant project-title small-padding white-text center-align"
+        class="absolute bottom left right surface-variant project-title small-padding center-align"
       >
         <h5 class="small">{project.name}</h5>
       </div>
