@@ -1,46 +1,33 @@
 <script lang="ts">
   import type { ProjectDetail } from "../ts/generated/models";
   import Icon from "@iconify/svelte";
-  import { tick } from "svelte";
-  import { goto } from "$app/navigation";
 
-  export let project: ProjectDetail;
+  interface Props {
+    project: ProjectDetail | null;
+    open: boolean;
+  }
+
+  let { project = null, open = $bindable(false) }: Props = $props();
 
   let dialogElement: HTMLDialogElement;
 
-  export let open: boolean = false;
+  const close = () => (open = false);
 
-  export let redirect: string | null = null;
-
-  function openDialog() {
-    dialogElement?.showModal();
-  }
-
-  function closeDialog() {
-    dialogElement?.close();
-
-    if (redirect != undefined) {
-      goto(redirect);
+  $effect(() => {
+    if (open) {
+      dialogElement?.showModal();
+    } else if (dialogElement?.open) {
+      dialogElement.close();
     }
-  }
-
-  $: if (open) {
-    tick().then(() => {
-      openDialog();
-    });
-  }
+  });
 </script>
 
-<dialog
-  bind:this={dialogElement}
-  class="max no-padding scroll"
-  onclose={() => (open = false)}
->
+<dialog bind:this={dialogElement} class="max no-padding scroll" onclose={close}>
   {#if project}
     <header class="fixed primary-container">
       <nav>
         <button
-          onclick={closeDialog}
+          onclick={() => close()}
           class="transparent circle"
           aria-label="Close dialog"
         >
