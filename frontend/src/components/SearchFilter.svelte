@@ -7,18 +7,22 @@
   interface Props {
     tags: Tag[];
     institutions?: Institution[];
-    selectedIds?: SvelteSet<number>;
+    selectedTagIds?: SvelteSet<number>;
     selectedInstitutionIds?: SvelteSet<number>;
     search?: string;
     placeholder?: string;
-    onsearch?: (query: string, tagIds: number[]) => void;
+    onsearch?: (
+      query: string,
+      tagIds: number[],
+      institutionIds: number[],
+    ) => void;
     onchange?: () => void;
   }
 
   let {
     tags,
     institutions = [],
-    selectedIds = new SvelteSet<number>(),
+    selectedTagIds = new SvelteSet<number>(),
     selectedInstitutionIds = new SvelteSet<number>(),
     search = $bindable(""),
     placeholder = "",
@@ -38,18 +42,18 @@
     return { available, chosen };
   }
 
-  let tagPartition = $derived.by(() => partitionByIds(tags, selectedIds));
+  let tagPartition = $derived.by(() => partitionByIds(tags, selectedTagIds));
   let institutionPartition = $derived.by(() =>
     partitionByIds(institutions, selectedInstitutionIds),
   );
 
   function applyTag(id: number) {
-    selectedIds.add(id);
+    selectedTagIds.add(id);
     onchange?.();
   }
 
   function removeTag(id: number) {
-    selectedIds.delete(id);
+    selectedTagIds.delete(id);
     onchange?.();
   }
 
@@ -63,16 +67,23 @@
     onchange?.();
   }
 
+  function clearFilters() {
+    selectedTagIds.clear();
+    selectedInstitutionIds.clear();
+    search = "";
+    onchange?.();
+  }
+
   function handleSubmit(e: SubmitEvent) {
     e.preventDefault();
-    onsearch?.(search, [...selectedIds]);
+    onsearch?.(search, [...selectedTagIds], [...selectedInstitutionIds]);
   }
 </script>
 
 <div>
   <div class="row wrap">
     <div>
-      <button type="button">
+      <button>
         Institutions
         <Icon icon="gridicons:dropdown"></Icon>
       </button>
@@ -102,7 +113,7 @@
       </menu>
     </div>
     <div>
-      <button type="button">
+      <button>
         Tags
         <Icon icon="gridicons:dropdown"></Icon>
       </button>
@@ -127,6 +138,12 @@
         {/if}
       </menu>
     </div>
+    <div>
+      <button class="tertiary" onclick={clearFilters}>
+        <Icon icon="fluent-mdl2:clear-filter" />
+        Clear Filters</button
+      >
+    </div>
     <form class="search" onsubmit={handleSubmit}>
       <nav class="no-space">
         <div class="max field border prefix left-round no-margin">
@@ -137,7 +154,9 @@
       </nav>
     </form>
   </div>
-  <div class="grid no-space round no-scroll active-filters surface-container-low">
+  <div
+    class="grid no-space round no-scroll active-filters surface-container-low"
+  >
     <div
       class="surface-container-high center-align middle-align left-round active-filters-label"
     >
@@ -180,8 +199,16 @@
       flex-wrap: nowrap;
       overflow-x: auto;
       scrollbar-width: none;
-      -webkit-mask-image: linear-gradient(to right, black calc(100% - 1.5rem), transparent);
-      mask-image: linear-gradient(to right, black calc(100% - 1.5rem), transparent);
+      -webkit-mask-image: linear-gradient(
+        to right,
+        black calc(100% - 1.5rem),
+        transparent
+      );
+      mask-image: linear-gradient(
+        to right,
+        black calc(100% - 1.5rem),
+        transparent
+      );
     }
 
     .active-filters-chips::-webkit-scrollbar {

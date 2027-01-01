@@ -32,6 +32,8 @@ pub struct FilteredPagination {
     pub offset: Option<i64>,
     #[ts(optional)]
     pub tags: Option<String>,
+    #[ts(optional)]
+    pub institutions: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]

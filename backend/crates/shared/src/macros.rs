@@ -47,7 +47,7 @@ macro_rules! impl_readonly_table {
         }
     };
 
-     ($ty:ty, $table:literal, $join_table:literal, $fk_col:literal, paged) => {
+     ($ty:ty, $table:literal, $tag_table:literal, $sponsor_table:literal, $fk_col:literal, paged) => {
         $crate::impl_readonly_table!(@get_by_id $ty, $table);
 
         impl $ty {
@@ -56,21 +56,34 @@ macro_rules! impl_readonly_table {
                 limit: i64,
                 offset: i64,
                 tag_ids: &[i32],
+                institution_ids: &[i32],
             ) -> Result<$crate::models::common::Paginated<$ty>, sqlx::Error> {
                 let rows = sqlx::query_as::<_, $crate::models::common::RowWithTotal<$ty>>(concat!(
                     "SELECT t.*, COUNT(*) OVER() AS total FROM ",
                     $table,
                     " t WHERE (cardinality($3::int[]) = 0 OR (",
                     "SELECT COUNT(DISTINCT j.tag_id) FROM ",
-                    $join_table,
+                    $tag_table,
                     " j WHERE j.",
                     $fk_col,
                     " = t.id AND j.tag_id = ANY($3)",
-                    ") = cardinality($3)) ORDER BY t.id LIMIT $1 OFFSET $2"
+                    ") = cardinality($3))",
+                    " AND (cardinality($4::int[]) = 0 OR (",
+                    "SELECT COUNT(DISTINCT rel.inst_id) FROM (",
+                    "SELECT t.employer_id AS inst_id UNION ",
+                    "SELECT s.sponsor_id AS inst_id FROM ",
+                    $sponsor_table,
+                    " s where s.",
+                    $fk_col,
+                    " = t.id",
+                    ") rel WHERE rel.inst_id = ANY($4)",
+                    ") = cardinality($4)) ",
+                    "ORDER BY t.id LIMIT $1 OFFSET $2",
                 ))
                 .bind(limit)
                 .bind(offset)
                 .bind(tag_ids)
+                .bind(institution_ids)
                 .fetch_all(pool)
                 .await?;
 

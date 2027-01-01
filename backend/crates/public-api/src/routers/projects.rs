@@ -9,39 +9,31 @@ use std::sync::Arc;
 use crate::AppState;
 use crate::error::AppError;
 use shared::models::common::{FilteredPagination, Paginated};
-use shared::models::public::Project;
+use shared::models::public::{Project, ProjectStub};
+
+use crate::routers::common::parse_query_to_id;
 
 pub fn project_router() -> Router<Arc<AppState>> {
     Router::new()
-        .route("/", get(all_projects))
-        .route("/{id}", get(project_by_id))
+        .route("/", get(stubs))
+        .route("/{id}", get(by_id))
 }
 
-pub async fn all_projects(
+pub async fn stubs(
     State(state): State<Arc<AppState>>,
     Query(params): Query<FilteredPagination>,
-) -> Result<Json<Paginated<Project>>, AppError> {
+) -> Result<Json<Paginated<ProjectStub>>, AppError> {
     let limit = params.limit.unwrap_or(4).clamp(1, 100);
     let offset = params.offset.unwrap_or(0).max(0);
 
-    let tag_ids: Vec<i32> = match params.tags.as_deref() {
-        None | Some("") => Vec::new(),
-        Some(raw) => raw
-            .split(',')
-            .filter(|s| !s.is_empty())
-            .map(|s| {
-                s.trim()
-                    .parse::<i32>()
-                    .map_err(|_| AppError::BadRequest(format!("invalid tag id: {s}")))
-            })
-            .collect::<Result<Vec<_>, _>>()?,
-    };
-
-    let projects = Project::list_page(&state.pool, limit, offset, &tag_ids).await?;
+    let tag_ids: Vec<i32> = parse_query_to_id(params.tags.as_deref())?;
+    let institution_ids: Vec<i32> = parse_query_to_id(params.institutions.as_deref())?;
+    let projects =
+        ProjectStub::list_page(&state.pool, limit, offset, &tag_ids, &institution_ids).await?;
     Ok(Json(projects))
 }
 
-pub async fn project_by_id(
+pub async fn by_id(
     State(state): State<Arc<AppState>>,
     Path(id): Path<i32>,
 ) -> Result<Json<Project>, AppError> {

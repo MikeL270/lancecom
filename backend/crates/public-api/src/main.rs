@@ -8,8 +8,9 @@ use tracing::log::info;
 use tracing_subscriber::EnvFilter;
 
 use public_api::AppState;
-use public_api::routers::projects::project_router;
-use public_api::routers::tags::tag_router;
+use public_api::routers::{
+    institutions::institution_router, projects::project_router, tags::tag_router,
+};
 
 use axum::http::{HeaderValue, Method};
 
@@ -46,6 +47,7 @@ async fn main() {
     let app = Router::new()
         .nest("/tags", tag_router())
         .nest("/projects", project_router())
+        .nest("/institutions", institution_router())
         .with_state(shared_state)
         .layer(cors)
         .layer(TraceLayer::new_for_http());

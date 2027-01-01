@@ -7,20 +7,16 @@ use crate::models::common::Degree;
 
 crate::impl_readonly_table!(Certification, "public.certifications", paged);
 crate::impl_readonly_table!(Education, "public.education", paged);
+crate::impl_readonly_table!(Institution, "public.institutions", all);
 crate::impl_readonly_table!(
-    Institution,
-    "public.institutions",
-    "public.institution_tags",
-    "institution_id",
-    paged
-);
-crate::impl_readonly_table!(
-    Project,
+    ProjectStub,
     "public.projects",
     "public.project_tags",
+    "public.project_sponsors",
     "project_id",
     paged
 );
+crate::impl_readonly_table!(Project, "public.projects", paged);
 crate::impl_readonly_table!(WorkHistory, "public.work_history", paged);
 crate::impl_readonly_table!(Tag, "public.tags", all);
 
@@ -61,15 +57,23 @@ pub struct Institution {
 
 #[derive(Debug, Clone, Serialize, Deserialize, FromRow, TS)]
 #[ts(export, export_to = "models.ts")]
-pub struct Project {
+pub struct ProjectStub {
     pub id: i32,
     pub slug: String,
     pub name: String,
     pub brief: String,
-    pub description: String,
     pub cover_image_url: Option<String>,
     pub start_date: NaiveDate,
     pub end_date: Option<NaiveDate>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, FromRow, TS)]
+#[ts(export, export_to = "models.ts")]
+pub struct Project {
+    #[serde(flatten)]
+    #[sqlx(flatten)]
+    pub stub: ProjectStub,
+    pub description: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, FromRow, TS)]

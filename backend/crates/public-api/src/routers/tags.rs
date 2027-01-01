@@ -12,16 +12,16 @@ use shared::models::public::Tag;
 
 pub fn tag_router() -> Router<Arc<AppState>> {
     Router::new()
-        .route("/", get(all_tags))
-        .route("/{id}", get(tag_by_id))
+        .route("/", get(all))
+        .route("/{id}", get(by_id))
 }
 
-pub async fn all_tags(State(state): State<Arc<AppState>>) -> Result<Json<Vec<Tag>>, AppError> {
+pub async fn all(State(state): State<Arc<AppState>>) -> Result<Json<Vec<Tag>>, AppError> {
     let tags = Tag::list_all(&state.pool).await?;
     Ok(Json(tags))
 }
 
-pub async fn tag_by_id(
+pub async fn by_id(
     State(state): State<Arc<AppState>>,
     Path(id): Path<i32>,
 ) -> Result<Json<Tag>, AppError> {

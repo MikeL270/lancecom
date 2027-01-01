@@ -24,7 +24,10 @@
 
   let tags = $state<Tag[]>([]);
   let institutions = $state<Institution[]>([]);
-  const selectedIds = new SvelteSet<number>();
+
+  const selectedTagIds = new SvelteSet<number>();
+  const selectedInstitutionIds = new SvelteSet<number>();
+
   let search = $state("");
   let pages = $state<Paginated<ProjectStub> | null>(null);
 
@@ -54,7 +57,10 @@
     try {
       pages = await fetchProjects({
         ...options,
-        tags: selectedIds.size ? [...selectedIds].join(",") : undefined,
+        tags: selectedTagIds.size ? [...selectedTagIds].join(",") : undefined,
+        institutions: selectedInstitutionIds.size
+          ? [...selectedInstitutionIds].join(",")
+          : undefined,
       });
     } catch (e) {
       error =
@@ -127,7 +133,8 @@
   <SearchFilter
     {tags}
     {institutions}
-    {selectedIds}
+    {selectedTagIds}
+    {selectedInstitutionIds}
     bind:search
     onchange={() => movePage(0)}
   />
