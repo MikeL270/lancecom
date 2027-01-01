@@ -5,10 +5,17 @@
 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
     item: Tag | Institution;
+    closable?: boolean;
     onclick?: () => void;
   }
 
-  let { item, onclick, class: className = "", ...rest }: Props = $props();
+  let {
+    item,
+    closable = false,
+    onclick,
+    class: className = "",
+    ...rest
+  }: Props = $props();
 </script>
 
 <div class="chip {className}" {...rest}>
@@ -20,14 +27,16 @@
     <Icon icon="mdi:domain" />
   {/if}
   <span class="tag-label">{item.name}</span>
-  <button
-    type="button"
-    class="transparent circle remove-btn"
-    {onclick}
-    aria-label="Remove {item.name}"
-  >
-    <Icon icon="biskit:close" />
-  </button>
+  {#if closable}
+    <button
+      type="button"
+      class="transparent circle remove-btn"
+      {onclick}
+      aria-label="Remove {item.name}"
+    >
+      <Icon icon="biskit:close" />
+    </button>
+  {/if}
 </div>
 
 <style>

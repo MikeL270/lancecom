@@ -1,7 +1,7 @@
 <script lang="ts">
   import { SvelteSet } from "svelte/reactivity";
   import Icon from "@iconify/svelte";
-  import TagChip from "./TagChip.svelte";
+  import ItemChip from "./ItemChip.svelte";
   import type { Tag, Institution } from "../ts/generated/models";
 
   interface Props {
@@ -165,10 +165,10 @@
     </div>
     <div class="row wrap tiny-padding active-filters-chips">
       {#each institutionPartition.chosen as ins (ins.id)}
-        <TagChip item={ins} onclick={() => removeInstitution(ins.id)} />
+        <ItemChip item={ins} closable onclick={() => removeInstitution(ins.id)} />
       {/each}
       {#each tagPartition.chosen as tag (tag.id)}
-        <TagChip item={tag} onclick={() => removeTag(tag.id)} />
+        <ItemChip item={tag} closable onclick={() => removeTag(tag.id)} />
       {/each}
     </div>
   </div>
