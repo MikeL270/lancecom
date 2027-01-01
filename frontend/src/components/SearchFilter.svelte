@@ -1,13 +1,14 @@
 <script lang="ts">
-  import { tick } from "svelte";
   import { SvelteSet } from "svelte/reactivity";
   import Icon from "@iconify/svelte";
   import TagChip from "./TagChip.svelte";
-  import type { Tag } from "../ts/generated/models";
+  import type { Tag, Institution } from "../ts/generated/models";
 
   interface Props {
     tags: Tag[];
+    institutions?: Institution[];
     selectedIds?: SvelteSet<number>;
+    selectedInstitutionIds?: SvelteSet<number>;
     search?: string;
     placeholder?: string;
     onsearch?: (query: string, tagIds: number[]) => void;
@@ -16,30 +17,49 @@
 
   let {
     tags,
+    institutions = [],
     selectedIds = new SvelteSet<number>(),
+    selectedInstitutionIds = new SvelteSet<number>(),
     search = $bindable(""),
     placeholder = "",
     onsearch,
     onchange,
   }: Props = $props();
 
-  let selectedId = $state(-1);
+  function partitionByIds<T extends { id: number }>(
+    items: T[],
+    selected: SvelteSet<number>,
+  ) {
+    const available: T[] = [];
+    const chosen: T[] = [];
+    for (const item of items) {
+      (selected.has(item.id) ? chosen : available).push(item);
+    }
+    return { available, chosen };
+  }
 
-  let availableTags = $derived(tags.filter((t) => !selectedIds.has(t.id)));
-  let selectedTags = $derived(tags.filter((t) => selectedIds.has(t.id)));
+  let tagPartition = $derived.by(() => partitionByIds(tags, selectedIds));
+  let institutionPartition = $derived.by(() =>
+    partitionByIds(institutions, selectedInstitutionIds),
+  );
 
-  function applyTag() {
-    if (selectedId === -1) return;
-    selectedIds.add(selectedId);
-    tick().then(() => {
-      selectedId = -1;
-    });
-
+  function applyTag(id: number) {
+    selectedIds.add(id);
     onchange?.();
   }
 
   function removeTag(id: number) {
     selectedIds.delete(id);
+    onchange?.();
+  }
+
+  function applyInstitution(id: number) {
+    selectedInstitutionIds.add(id);
+    onchange?.();
+  }
+
+  function removeInstitution(id: number) {
+    selectedInstitutionIds.delete(id);
     onchange?.();
   }
 
@@ -50,28 +70,139 @@
 </script>
 
 <div>
-  <form onsubmit={handleSubmit}>
-    <nav class="no-space">
-      <div class="max field border prefix left-round">
-        <Icon icon="material-symbols:search" />
-        <input type="text" id="search" bind:value={search} {placeholder} />
-      </div>
-      <button type="submit" class="large right-round">Search</button>
-    </nav>
-  </form>
-  <div class="row wrap small-padding">
-    <div class="field label suffix round border">
-      <select bind:value={selectedId} id="tag-selector" onchange={applyTag}>
-        <option value={-1} disabled hidden>Apply Tags...</option>
-        {#each availableTags as tag (tag.id)}
-          <option value={tag.id}>{tag.name}</option>
-        {/each}
-      </select>
-      <label for="tag-selector">Tags</label>
-      <Icon icon="gridicons:dropdown"></Icon>
+  <div class="row wrap">
+    <div>
+      <button type="button">
+        Institutions
+        <Icon icon="gridicons:dropdown"></Icon>
+      </button>
+      <menu class="no-wrap">
+        {#if institutionPartition.available.length === 0}
+          <li class="italic">No more institutions</li>
+        {:else}
+          {#each institutionPartition.available as ins (ins.id)}
+            <li>
+              <a
+                href="#{ins.name}"
+                onclick={(e) => {
+                  e.preventDefault();
+                  applyInstitution(ins.id);
+                }}
+              >
+                {#if ins.logo_url}
+                  <img class="tiny" alt={ins.name} src={ins.logo_url} />
+                {:else}
+                  <Icon icon="mdi:domain" />
+                {/if}
+                <span>{ins.name}</span>
+              </a>
+            </li>
+          {/each}
+        {/if}
+      </menu>
     </div>
-    {#each selectedTags as tag (tag.id)}
-      <TagChip {tag} onclick={() => removeTag(tag.id)}></TagChip>
-    {/each}
+    <div>
+      <button type="button">
+        Tags
+        <Icon icon="gridicons:dropdown"></Icon>
+      </button>
+      <menu class="no-wrap">
+        {#if tagPartition.available.length === 0}
+          <li class="italic">No more tags</li>
+        {:else}
+          {#each tagPartition.available as tag (tag.id)}
+            <li>
+              <a
+                href="#{tag.name}"
+                onclick={(e) => {
+                  e.preventDefault();
+                  applyTag(tag.id);
+                }}
+              >
+                <Icon icon={tag.icon} />
+                <span>{tag.name}</span>
+              </a>
+            </li>
+          {/each}
+        {/if}
+      </menu>
+    </div>
+    <form class="search" onsubmit={handleSubmit}>
+      <nav class="no-space">
+        <div class="max field border prefix left-round no-margin">
+          <Icon icon="material-symbols:search" />
+          <input type="text" id="search" bind:value={search} {placeholder} />
+        </div>
+        <button type="submit" class="large right-round">Search</button>
+      </nav>
+    </form>
+  </div>
+  <div class="grid no-space round no-scroll active-filters surface-container-low">
+    <div
+      class="surface-container-high center-align middle-align left-round active-filters-label"
+    >
+      <Icon icon="akar-icons:filter" style="margin-right: 4%" height="1.25em" />
+      <span class="no-wrap">Active Filters:</span>
+    </div>
+    <div class="row wrap tiny-padding active-filters-chips">
+      {#each institutionPartition.chosen as ins (ins.id)}
+        <TagChip item={ins} onclick={() => removeInstitution(ins.id)} />
+      {/each}
+      {#each tagPartition.chosen as tag (tag.id)}
+        <TagChip item={tag} onclick={() => removeTag(tag.id)} />
+      {/each}
+    </div>
   </div>
 </div>
+
+<style>
+  .active-filters {
+    min-block-size: 3rem;
+    margin: 0% 0% 1% 0%;
+    grid-template-columns: auto 1fr;
+  }
+
+  .active-filters-label {
+    padding-inline: 1rem;
+  }
+
+  .search {
+    inline-size: clamp(16rem, 35vw, 32rem);
+    margin-inline-start: auto;
+  }
+
+  .active-filters-chips {
+    min-inline-size: 0;
+  }
+
+  @media (max-width: 600px) {
+    .active-filters-chips {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-mask-image: linear-gradient(to right, black calc(100% - 1.5rem), transparent);
+      mask-image: linear-gradient(to right, black calc(100% - 1.5rem), transparent);
+    }
+
+    .active-filters-chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .active-filters-chips :global(.chip) {
+      flex-shrink: 0;
+    }
+
+    .search {
+      order: -1;
+      flex: 1 0 100%;
+      inline-size: 100%;
+      margin-inline-start: 0;
+    }
+  }
+
+  menu a > :global(svg),
+  menu a > img {
+    inline-size: 1.25rem;
+    flex-shrink: 0;
+  }
+</style>

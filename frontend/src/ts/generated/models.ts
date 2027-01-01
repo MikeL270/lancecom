@@ -8,7 +8,9 @@ export type Education = { id: number, institution_id: number, degree: Degree, na
 
 export type Institution = { id: number, name: string, logo_url: string, website: string, location: string, };
 
-export type Project = { id: number, slug: string, name: string, brief: string, description: string, cover_image_url: string | null, start_date: string, end_date: string | null, };
+export type Project = { description: string, id: number, slug: string, name: string, brief: string, cover_image_url: string | null, start_date: string, end_date: string | null, };
+
+export type ProjectStub = { id: number, slug: string, name: string, brief: string, cover_image_url: string | null, start_date: string, end_date: string | null, };
 
 export type Tag = { id: number, name: string, icon: string, };
 

@@ -1,5 +1,10 @@
 import { PUBLIC_API_URL } from "$env/static/public";
-import type { Project, Tag } from "../generated/models";
+import type {
+  Project,
+  ProjectStub,
+  Tag,
+  Institution,
+} from "../generated/models";
 import type { FilteredPagination, Paginated } from "../generated/pagination";
 import { loadingState } from "../loading.svelte";
 
@@ -45,7 +50,20 @@ export async function apiFetch<T>(
   }
 }
 
+// Projects
+
 export const fetchProjects = (params: FilteredPagination) =>
-  apiFetch<Paginated<Project>>("/projects", params);
+  apiFetch<Paginated<ProjectStub>>("/projects", params);
+
+export const fetchProjectById = (id: number) =>
+  apiFetch<Project>(`/projects/${id}`);
+
+// Tags
 
 export const fetchTags = () => apiFetch<Tag[]>("/tags");
+
+export const fetchTagById = (id: number) => apiFetch<Tag>(`/tags/${id}`);
+
+// Institutions
+
+export const fetchInstitutions = () => apiFetch<Institution[]>("/institutions");

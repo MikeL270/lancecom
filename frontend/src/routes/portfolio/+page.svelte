@@ -4,19 +4,29 @@
   import { SvelteSet } from "svelte/reactivity";
   import Icon from "@iconify/svelte";
 
-  import type { Project, Tag } from "../../ts/generated/models";
+  import type {
+    Institution,
+    ProjectStub,
+    Tag,
+  } from "../../ts/generated/models";
   import type { Paginated } from "../../ts/generated/pagination";
   import ProjectCard from "../../components/ProjectCard.svelte";
   import SearchFilter from "../../components/SearchFilter.svelte";
-  import { fetchProjects, fetchTags, ApiError } from "../../ts/api/client";
+  import {
+    fetchProjects,
+    fetchTags,
+    fetchInstitutions,
+    ApiError,
+  } from "../../ts/api/client";
 
   let options = $state({ limit: 6, offset: 0 });
   let error = $state<string | null>(null);
 
   let tags = $state<Tag[]>([]);
+  let institutions = $state<Institution[]>([]);
   const selectedIds = new SvelteSet<number>();
   let search = $state("");
-  let pages = $state<Paginated<Project> | null>(null);
+  let pages = $state<Paginated<ProjectStub> | null>(null);
 
   let current_page: number = $derived(
     pages ? Math.floor(pages.offset / pages.limit) + 1 : 0,
@@ -27,7 +37,16 @@
   );
 
   onMount(async () => {
-    await Promise.all([getProjects(), getTags()]);
+    for (const src of [
+      "/images/romeo_loading.webp",
+      "/images/runtly_not_found.webp",
+    ]) {
+      const img = new Image();
+      img.src = src;
+      img.decode().catch(() => {});
+    }
+
+    await Promise.all([getProjects(), getTags(), getInstitutions()]);
   });
 
   async function getProjects() {
@@ -46,7 +65,27 @@
   }
 
   async function getTags() {
-    tags = await fetchTags();
+    error = null;
+    try {
+      tags = await fetchTags();
+    } catch (e) {
+      error =
+        e instanceof ApiError
+          ? `Error ${e.status}: ${e.message}`
+          : "Unable to reach the server.";
+    }
+  }
+
+  async function getInstitutions() {
+    error = null;
+    try {
+      institutions = await fetchInstitutions();
+    } catch (e) {
+      error =
+        e instanceof ApiError
+          ? `Error ${e.status}: ${e.message}`
+          : "Unable to reach the server.";
+    }
   }
 
   async function movePage(new_offset: number) {
@@ -84,13 +123,14 @@
   }
 </script>
 
-<svelte:head>
-  <link rel="preload" as="image" href="/images/romeo_loading.webp" />
-  <link rel="preload" as="image" href="/images/runtly_not_found.webp" />
-</svelte:head>
-
 <div class="portfolio-page">
-  <SearchFilter {tags} {selectedIds} bind:search onchange={() => movePage(0)} />
+  <SearchFilter
+    {tags}
+    {institutions}
+    {selectedIds}
+    bind:search
+    onchange={() => movePage(0)}
+  />
   {#if error}
     <div class="middle-align center-align state-center vertical">
       <div class="row center-align">
@@ -106,43 +146,58 @@
         Retry</button
       >
     </div>
-  {:else if pages && pages.items.length > 0 && !loadingState.visible}
-    <div class="middle-align state-center">
-      <div class="grid max">
-        {#each pages?.items as project}
-          <div class="s12 l6">
-            <ProjectCard {project} open={false} />
-          </div>
-        {/each}
+  {:else if !loadingState.visible && (!pages || pages.items.length > 0)}
+    {#if pages && pages.items.length > 0}
+      <div class="state-center">
+        <div class="grid max">
+          {#each pages?.items as project}
+            <div class="s12 l6">
+              <ProjectCard {project} />
+            </div>
+          {/each}
+        </div>
       </div>
-    </div>
-  {:else if pages && pages.items.length == 0 && !loadingState.visible}
-    <div class="middle-align center-align state-center">
-      <div>
-        <img
-          class="small-height"
-          src="/images/runtly_not_found.webp"
-          alt="Runtly (puppy)"
-        />
-        <h5>No projects found!</h5>
-        <p>
-          This page is as empty as Runtly's head. Try updating your selection.
-        </p>
-      </div>
-    </div>
-  {:else if loadingState.visible}
-    <div class="middle-align center-align state-center">
-      <div class="shape loading-indicator small-width small-height rotate">
-        <img
-          class="responsive"
-          src="/images/romeo_loading.webp"
-          alt="Romeo (puppy)"
-        />
-      </div>
-    </div>
-  {:else}
-    <div class="state-center"></div>
+    {:else}
+      <div class="state-center"></div>
+    {/if}
   {/if}
+  <div
+    class="middle-align center-align state-center"
+    style:display={!error &&
+    !loadingState.visible &&
+    pages &&
+    pages.items.length === 0
+      ? undefined
+      : "none"}
+  >
+    <div>
+      <img
+        decoding="sync"
+        class="small-height"
+        src="/images/runtly_not_found.webp"
+        alt="Runtly (puppy)"
+      />
+      <h5>No projects found!</h5>
+      <p>
+        This page is as empty as Runtly's head. Try updating your selection.
+      </p>
+    </div>
+  </div>
+  <div
+    class="middle-align center-align state-center"
+    style:display={loadingState.visible ? undefined : "none"}
+  >
+    <div
+      class="shape loading-indicator secondary small-width small-height rotate"
+    >
+      <img
+        decoding="sync"
+        class="responsive"
+        src="/images/romeo_loading.webp"
+        alt="Romeo (puppy)"
+      />
+    </div>
+  </div>
   {#if pages?.total_pages != undefined && pages?.total_pages > 0}
     <p class="info">
       Showing {current_page} of {pages?.total_pages}

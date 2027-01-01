@@ -1,32 +1,45 @@
 <script lang="ts">
-  import type { Tag } from "../ts/generated/models";
+  import type { Institution, Tag } from "../ts/generated/models";
   import Icon from "@iconify/svelte";
   import type { HTMLAttributes } from "svelte/elements";
 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
-    tag: Tag;
+    item: Tag | Institution;
     onclick?: () => void;
   }
 
-  let { tag, onclick, class: className = "", ...rest }: Props = $props();
+  let { item, onclick, class: className = "", ...rest }: Props = $props();
 </script>
 
-<div class="chip medium {className}" {...rest}>
-  <Icon icon={tag.icon} />
-  <span class="tag-label">{tag.name}</span>
+<div class="chip {className}" {...rest}>
+  {#if "icon" in item}
+    <Icon icon={item.icon} />
+  {:else if item.logo_url}
+    <img class="chip-logo" src={item.logo_url} alt={item.name} />
+  {:else}
+    <Icon icon="mdi:domain" />
+  {/if}
+  <span class="tag-label">{item.name}</span>
   <button
     type="button"
     class="transparent circle remove-btn"
     {onclick}
-    aria-label="Remove {tag.name}"
+    aria-label="Remove {item.name}"
   >
     <Icon icon="biskit:close" />
   </button>
 </div>
 
 <style>
+  .chip > :global(svg:first-child),
+  .chip-logo {
+    inline-size: 1rem;
+    block-size: 1rem;
+    object-fit: contain;
+  }
+
   .tag-label {
-    font-size: 1.25rem;
+    font-size: 0.95rem;
   }
 
   .remove-btn {

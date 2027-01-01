@@ -1,12 +1,4 @@
 <script lang="ts">
-  import { portfolioState } from "./portfolio/state.svelte";
-  import { filterThreeNewest } from "../ts/filters";
-  import type { projectEntry } from "../ts/types";
-  import ProjectCard from "../components/ProjectCard.svelte";
-
-  let newestProjects = $derived(
-    filterThreeNewest(portfolioState.projects) as projectEntry[],
-  );
 </script>
 
 <div class="grid">
@@ -34,11 +26,7 @@
   </article>
   <article class="s12 l6 medium-elevate surface-container round padding">
     <h3>Recent Projects</h3>
-    <div>
-      {#each newestProjects as project}
-        <ProjectCard {project} />
-      {/each}
-    </div>
+    <div></div>
   </article>
 </div>
 
