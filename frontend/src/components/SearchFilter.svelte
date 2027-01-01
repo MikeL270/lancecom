@@ -81,9 +81,9 @@
 </script>
 
 <div>
-  <div class="row wrap">
+  <div class="row wrap filter-controls">
     <div>
-      <button>
+      <button class="no-margin">
         Institutions
         <Icon icon="gridicons:dropdown"></Icon>
       </button>
@@ -113,7 +113,7 @@
       </menu>
     </div>
     <div>
-      <button>
+      <button class="no-margin">
         Tags
         <Icon icon="gridicons:dropdown"></Icon>
       </button>
@@ -139,7 +139,7 @@
       </menu>
     </div>
     <div>
-      <button class="tertiary" onclick={clearFilters}>
+      <button class="tertiary no-margin" onclick={clearFilters}>
         <Icon icon="fluent-mdl2:clear-filter" />
         Clear Filters</button
       >
@@ -175,6 +175,10 @@
 </div>
 
 <style>
+  .filter-controls {
+    gap: 0.5rem;
+  }
+
   .active-filters {
     min-block-size: 3rem;
     margin: 0% 0% 1% 0%;

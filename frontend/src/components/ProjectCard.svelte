@@ -54,7 +54,8 @@
 
 <style>
   .project-title {
-    opacity: 0.75;
+    opacity: 0.95;
+    backdrop-filter: blur(4px);
     border-radius: 0px 0px 10px 10px !important;
   }
 
@@ -63,6 +64,7 @@
   }
 
   .project-year {
+    backdrop-filter: blur(4px);
     font-size: 0.9rem;
     padding: 3px 12px;
     opacity: 0.75;
@@ -100,15 +102,14 @@
     display: flex;
     flex-direction: column;
     min-block-size: 0;
-    padding-block-start: 1.5rem;
     overflow: hidden;
   }
 
   .card-brief {
     display: -webkit-box;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 4;
-    line-clamp: 4;
+    -webkit-line-clamp: 5;
+    line-clamp: 5;
     flex: 1;
     min-block-size: 0;
     overflow-y: auto;

@@ -62,87 +62,89 @@
       </header>
       <div class="max scroll">
         <section class="responsive auto-margin padding">
-      <div class="grid">
-        <div class="s12 l5">
-          {#if project.cover_image_url}
-            <img
-              class="responsive medium-height medium-elevate round"
-              src={project.cover_image_url}
-              alt={project.name}
-            />
-          {:else}
-            <Icon class="responsive" icon="ix:no-image" />
+          <div class="grid">
+            <div class="s12 l5">
+              {#if project.cover_image_url}
+                <img
+                  class="responsive medium-height medium-elevate round"
+                  src={project.cover_image_url}
+                  alt={project.name}
+                />
+              {:else}
+                <Icon class="responsive" icon="ix:no-image" />
+              {/if}
+            </div>
+            <div class="s12 l7 meta-col">
+              <div>
+                <h4 class="primary-text bold no-margin">{project.name}</h4>
+                <p class="no-margin secondary-text">
+                  {formatMonthYear(project.start_date)} - {formatMonthYear(
+                    project?.end_date,
+                  )}
+                </p>
+              </div>
+              <div
+                class="grid no-space no-margin round no-scroll employer-container surface-container-low"
+              >
+                <div
+                  class="row surface-container-high center-align middle-align chip-label"
+                >
+                  <Icon icon="mdi:domain" height="1.15em" />
+                  <span class="no-wrap">Employer</span>
+                </div>
+                <div
+                  class="row wrap small-padding no-margin left-align middle-align chips"
+                >
+                  <ItemChip class="small-elevate" item={project.employer} />
+                </div>
+              </div>
+              <div
+                class="grid no-space no-margin round no-scroll employer-container surface-container-low"
+              >
+                <div
+                  class="row surface-container-high center-align middle-align chip-label"
+                >
+                  <Icon icon="at-icons:tag" height="1.15em" />
+                  <span class="no-wrap">Tags</span>
+                </div>
+                <div
+                  class="row wrap small-padding no-margin left-align middle-align chips"
+                >
+                  {#if project.tags.length > 0}
+                    {#each project.tags as tag (tag.id)}
+                      <ItemChip class="small-elevate" item={tag} />
+                    {/each}
+                  {:else}
+                    <span class="secondary-text small-text">None</span>
+                  {/if}
+                </div>
+              </div>
+              <div
+                class="round no-scroll no-margin chip-container surface-container-low"
+              >
+                <div class="row surface-container-high chip-label">
+                  <Icon icon="mdi:handshake-outline" height="1.15em" />
+                  <span class="no-wrap">Project Sponsors</span>
+                </div>
+                <div class="row wrap padding no-margin chips">
+                  {#if project.sponsors.length > 0}
+                    {#each project.sponsors as sponsor (sponsor.id)}
+                      <ItemChip class="small-elevate" item={sponsor} />
+                    {/each}
+                  {:else}
+                    <span class="secondary-text small-text">None</span>
+                  {/if}
+                </div>
+              </div>
+            </div>
+          </div>
+          {#if project.description}
+            <div
+              class="padding surface-container-low round top-margin markdown-body"
+            >
+              {@html descriptionHtml}
+            </div>
           {/if}
-        </div>
-        <div class="s12 l7 meta-col">
-          <div>
-            <h4 class="primary-text bold no-margin">{project.name}</h4>
-            <p class="no-margin secondary-text">
-              {formatMonthYear(project.start_date)} - {formatMonthYear(
-                project?.end_date,
-              )}
-            </p>
-          </div>
-          <div
-            class="grid no-space no-margin round no-scroll employer-container surface-container-low"
-          >
-            <div
-              class="row surface-container-high center-align middle-align chip-label"
-            >
-              <Icon icon="mdi:domain" height="1.15em" />
-              <span class="no-wrap">Employer</span>
-            </div>
-            <div
-              class="row wrap small-padding no-margin left-align middle-align chips"
-            >
-              <ItemChip class="small-elevate" item={project.employer} />
-            </div>
-          </div>
-          <div
-            class="grid no-space no-margin round no-scroll employer-container surface-container-low"
-          >
-            <div
-              class="row surface-container-high center-align middle-align chip-label"
-            >
-              <Icon icon="at-icons:tag" height="1.15em" />
-              <span class="no-wrap">Tags</span>
-            </div>
-            <div
-              class="row wrap small-padding no-margin left-align middle-align chips"
-            >
-              {#if project.tags.length > 0}
-                {#each project.tags as tag (tag.id)}
-                  <ItemChip class="small-elevate" item={tag} />
-                {/each}
-              {:else}
-                <span class="secondary-text small-text">None</span>
-              {/if}
-            </div>
-          </div>
-          <div
-            class="round no-scroll no-margin chip-container surface-container-low"
-          >
-            <div class="row surface-container-high chip-label">
-              <Icon icon="mdi:handshake-outline" height="1.15em" />
-              <span class="no-wrap">Project Sponsors</span>
-            </div>
-            <div class="row wrap padding no-margin chips">
-              {#if project.sponsors.length > 0}
-                {#each project.sponsors as sponsor (sponsor.id)}
-                  <ItemChip class="small-elevate" item={sponsor} />
-                {/each}
-              {:else}
-                <span class="secondary-text small-text">None</span>
-              {/if}
-            </div>
-          </div>
-        </div>
-      </div>
-      {#if project.description}
-        <div class="padding surface-container-low round top-margin markdown-body">
-          {@html descriptionHtml}
-        </div>
-      {/if}
         </section>
       </div>
     </div>
@@ -155,7 +157,7 @@
   }
 
   img:hover {
-    transform: scale(1.05);
+    transform: scale(1.01);
   }
 
   .markdown-body :global(h1),
@@ -220,6 +222,12 @@
   .markdown-body :global(a) {
     color: var(--primary);
     text-decoration: underline;
+  }
+
+  .markdown-body :global(img) {
+    max-inline-size: 100%;
+    height: auto;
+    border-radius: 0.75rem;
   }
 
   .meta-col {
