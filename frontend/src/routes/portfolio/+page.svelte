@@ -67,6 +67,7 @@
         institutions: selectedInstitutionIds.size
           ? [...selectedInstitutionIds].join(",")
           : undefined,
+        q: search,
       });
     } catch (e) {
       error =
@@ -157,6 +158,7 @@
     {selectedInstitutionIds}
     bind:search
     onchange={() => movePage(0)}
+    onsearch={() => movePage(0)}
   />
   {#if error}
     <div class="middle-align center-align state-center vertical">

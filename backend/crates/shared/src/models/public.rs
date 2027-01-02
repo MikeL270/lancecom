@@ -14,6 +14,7 @@ crate::impl_readonly_table!(
     "public.project_tags",
     "public.project_sponsors",
     "project_id",
+    ["name", "brief", "description"],
     paged
 );
 crate::impl_readonly_table!(WorkHistory, "public.work_history", paged);

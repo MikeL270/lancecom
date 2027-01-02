@@ -42,6 +42,8 @@
     return { available, chosen };
   }
 
+  let appliedSearch = $state("");
+
   let tagPartition = $derived.by(() => partitionByIds(tags, selectedTagIds));
   let institutionPartition = $derived.by(() =>
     partitionByIds(institutions, selectedInstitutionIds),
@@ -54,6 +56,12 @@
 
   function removeTag(id: number) {
     selectedTagIds.delete(id);
+    onchange?.();
+  }
+
+  function clearSearch() {
+    search = "";
+    appliedSearch = "";
     onchange?.();
   }
 
@@ -70,12 +78,12 @@
   function clearFilters() {
     selectedTagIds.clear();
     selectedInstitutionIds.clear();
-    search = "";
-    onchange?.();
+    clearSearch();
   }
 
   function handleSubmit(e: SubmitEvent) {
     e.preventDefault();
+    appliedSearch = search;
     onsearch?.(search, [...selectedTagIds], [...selectedInstitutionIds]);
   }
 </script>
@@ -164,8 +172,24 @@
       <span class="no-wrap">Active Filters:</span>
     </div>
     <div class="row wrap tiny-padding active-filters-chips">
+      {#if appliedSearch}
+        <ItemChip
+          item={{
+            id: -1,
+            name: `"${appliedSearch}"`,
+            icon: "material-symbols:search",
+          }}
+          closable
+          onclick={clearSearch}
+        />
+      {/if}
+
       {#each institutionPartition.chosen as ins (ins.id)}
-        <ItemChip item={ins} closable onclick={() => removeInstitution(ins.id)} />
+        <ItemChip
+          item={ins}
+          closable
+          onclick={() => removeInstitution(ins.id)}
+        />
       {/each}
       {#each tagPartition.chosen as tag (tag.id)}
         <ItemChip item={tag} closable onclick={() => removeTag(tag.id)} />

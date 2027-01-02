@@ -28,8 +28,15 @@ pub async fn stubs(
 
     let tag_ids: Vec<i32> = parse_query_to_id(params.tags.as_deref())?;
     let institution_ids: Vec<i32> = parse_query_to_id(params.institutions.as_deref())?;
-    let projects =
-        ProjectStub::list_page(&state.pool, limit, offset, &tag_ids, &institution_ids).await?;
+    let projects = ProjectStub::list_page(
+        &state.pool,
+        limit,
+        offset,
+        &tag_ids,
+        &institution_ids,
+        params.q.as_deref(),
+    )
+    .await?;
     Ok(Json(projects))
 }
 

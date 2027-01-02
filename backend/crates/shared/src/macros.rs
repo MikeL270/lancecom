@@ -21,7 +21,9 @@ macro_rules! impl_readonly_table {
                 limit: i64,
                 offset: i64,
             ) -> Result<$crate::models::common::Paginated<$ty>, sqlx::Error> {
-                let rows = sqlx::query_as::<_, $crate::models::common::RowWithTotal<$ty>>(concat!(
+
+
+                    let rows = sqlx::query_as::<_, $crate::models::common::RowWithTotal<$ty>>(concat!(
                     "SELECT *, COUNT(*) OVER() AS total FROM ",
                     $table,
                     " ORDER BY id LIMIT $1 OFFSET $2"
@@ -47,7 +49,9 @@ macro_rules! impl_readonly_table {
         }
     };
 
-     ($ty:ty, $table:literal, $tag_table:literal, $sponsor_table:literal, $fk_col:literal, paged) => {
+     ($ty:ty, $table:literal, $tag_table:literal,
+    $sponsor_table:literal, $fk_col:literal,
+    [$($search_col:literal),+], paged) => {
         $crate::impl_readonly_table!(@get_by_id $ty, $table);
 
         impl $ty {
@@ -57,7 +61,13 @@ macro_rules! impl_readonly_table {
                 offset: i64,
                 tag_ids: &[i32],
                 institution_ids: &[i32],
+                q: Option<&str>
             ) -> Result<$crate::models::common::Paginated<$ty>, sqlx::Error> {
+                let search_pattern = q
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                    .map(|s| format!("%{s}%"));
+
                 let rows = sqlx::query_as::<_, $crate::models::common::RowWithTotal<$ty>>(concat!(
                     "SELECT t.*, COUNT(*) OVER() AS total FROM ",
                     $table,
@@ -78,12 +88,16 @@ macro_rules! impl_readonly_table {
                     " = t.id",
                     ") rel WHERE rel.inst_id = ANY($4)",
                     ") = cardinality($4)) ",
+                    "AND ($5::text IS NULL OR FALSE",
+                    $(" OR t.", $search_col, " ILIKE $5",)+
+                    " ) ",
                     "ORDER BY t.id LIMIT $1 OFFSET $2",
                 ))
                 .bind(limit)
                 .bind(offset)
                 .bind(tag_ids)
                 .bind(institution_ids)
+                .bind(search_pattern)
                 .fetch_all(pool)
                 .await?;
 
