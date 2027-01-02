@@ -1,4 +1,47 @@
 <script lang="ts">
+  import { onMount } from "svelte";
+  import { fetchProjects, fetchProjectById, ApiError } from "../ts/api/client";
+  import type { Paginated } from "../ts/generated/pagination";
+  import ProjectCard from "../components/ProjectCard.svelte";
+  import ProjectPage from "../components/ProjectPage.svelte";
+  import type { ProjectDetail, ProjectStub } from "../ts/generated/models";
+
+  let options = $state({ limit: 3, offset: 0 });
+  let error = $state<string | null>(null);
+
+  let projects = $state<Paginated<ProjectStub> | null>(null);
+  let project: ProjectDetail | null = $state(null);
+  let pageOpen = $state(false);
+
+  onMount(async () => {
+    await getLatestProjects();
+  });
+
+  async function getLatestProjects() {
+    error = null;
+    try {
+      projects = await fetchProjects(options);
+    } catch (e) {
+      error =
+        e instanceof ApiError
+          ? `Error ${e.status}: ${e.message}`
+          : "Unable to reach the server.";
+    }
+  }
+
+  async function openProject(id: number) {
+    error = null;
+    try {
+      project = await fetchProjectById(id);
+    } catch (e) {
+      error =
+        e instanceof ApiError
+          ? `Error ${e.status}: ${e.message}`
+          : "Unable to reach the server.";
+    }
+
+    pageOpen = true;
+  }
 </script>
 
 <div class="grid">
@@ -26,9 +69,16 @@
   </article>
   <article class="s12 l6 medium-elevate surface-container round padding">
     <h3>Recent Projects</h3>
-    <div></div>
+    {#if projects && projects.items.length > 0}
+      <div>
+        {#each projects?.items as project}
+          <ProjectCard {project} onopen={() => openProject(project.id)} />
+        {/each}
+      </div>
+    {/if}
   </article>
 </div>
+<ProjectPage project={project as ProjectDetail} bind:open={pageOpen} />
 
 <style>
   .about-photo {

@@ -269,8 +269,7 @@
   </div>
 </div>
 
-<ProjectPage project={project as ProjectDetail} bind:open={pageOpen}
-></ProjectPage>
+<ProjectPage project={project as ProjectDetail} bind:open={pageOpen} />
 
 <style>
   .portfolio-page {
